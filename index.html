@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le quiz des couleurs du réveillon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,700;1,9..144,500&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c1426;--pan:#16223b;--line:#2a3a5c;--ink:#f6f0e2;--mute:#b6c0d4;--gold:#f2c14e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg) radial-gradient(circle at 80% -10%,#2a2457 0,transparent 55%) no-repeat;color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,.fest{font-family:Fraunces,Georgia,serif;font-weight:700;line-height:1.05;margin:0}
+.poem{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:500}
+button,input{font:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:10px 18px;font-weight:800}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.btn{background:var(--gold);color:#1b1407}
+.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+input{width:100%;min-height:50px;font-size:17px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:#0a1120;color:var(--ink)}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 16px 48px}
+.small{font-size:14px;color:var(--mute)}
+.card{background:var(--pan);border-radius:18px;padding:18px}
+.card h3{margin:0 0 6px;font-size:17px;color:var(--gold)}
+.card p,.card ul{margin:0}
+.card ul{padding-left:1.2em}
+.err{color:#ff9a9a;font-weight:800;min-height:1.4em;margin:0}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<section id="home" hidden>
+<style>
+#home .wrap{display:grid;gap:28px;align-items:center;min-height:100vh;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+#home h1{font-size:clamp(44px,7.5vw,84px);color:var(--gold)}
+#home p{max-width:52ch;color:var(--mute);font-size:18px}
+.choices{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.choices button{flex:1 1 220px;min-height:64px;font-size:18px}
+.sky{width:100%;max-width:560px;justify-self:center}
+</style>
+<div class="wrap">
+  <div>
+    <h1>Le quiz des couleurs du réveillon</h1>
+    <p>Tout le monde joue en même temps, chacun sur son téléphone : 36 duels absurdes, impossibles à décrypter. Puis la télé lit des portraits poétiques, et la bande doit deviner qui se cache derrière. Qui connaît vraiment ses amis ?</p>
+    <div class="choices">
+      <button class="btn" id="goTv">Écran télé (hôte)</button>
+      <button class="ghost" id="goPlay">Je joue sur ce téléphone</button>
+    </div>
+  </div>
+  <svg class="sky" viewBox="0 0 400 300" aria-hidden="true">
+    <g stroke-linecap="round" stroke-width="5">
+      <g stroke="#e5383b"><line x1="90" y1="110" x2="90" y2="62"/><line x1="90" y1="110" x2="132" y2="86"/><line x1="90" y1="110" x2="132" y2="134"/><line x1="90" y1="110" x2="90" y2="158"/><line x1="90" y1="110" x2="48" y2="134"/><line x1="90" y1="110" x2="48" y2="86"/></g>
+      <g stroke="#ffc93c"><line x1="230" y1="80" x2="230" y2="26"/><line x1="230" y1="80" x2="277" y2="53"/><line x1="230" y1="80" x2="277" y2="107"/><line x1="230" y1="80" x2="230" y2="134"/><line x1="230" y1="80" x2="183" y2="107"/><line x1="230" y1="80" x2="183" y2="53"/></g>
+      <g stroke="#2bb673"><line x1="320" y1="190" x2="320" y2="150"/><line x1="320" y1="190" x2="355" y2="170"/><line x1="320" y1="190" x2="355" y2="210"/><line x1="320" y1="190" x2="320" y2="230"/><line x1="320" y1="190" x2="285" y2="210"/><line x1="320" y1="190" x2="285" y2="170"/></g>
+      <g stroke="#3a86ff"><line x1="160" y1="220" x2="160" y2="184"/><line x1="160" y1="220" x2="191" y2="202"/><line x1="160" y1="220" x2="191" y2="238"/><line x1="160" y1="220" x2="160" y2="256"/><line x1="160" y1="220" x2="129" y2="238"/><line x1="160" y1="220" x2="129" y2="202"/></g>
+    </g>
+    <g fill="#f6f0e2"><circle cx="90" cy="110" r="7"/><circle cx="230" cy="80" r="7"/><circle cx="320" cy="190" r="7"/><circle cx="160" cy="220" r="7"/></g>
+    <g fill="#f6f0e2" opacity=".6"><circle cx="30" cy="30" r="2"/><circle cx="350" cy="40" r="2"/><circle cx="380" cy="120" r="2"/><circle cx="40" cy="250" r="2"/><circle cx="250" cy="270" r="2"/><circle cx="140" cy="20" r="2"/></g>
+  </svg>
+</div>
+</section>
+
+<section id="play" hidden>
+<style>
+#play .wrap{max-width:640px;min-height:100vh;display:flex;flex-direction:column;gap:16px;padding-top:24px}
+.prog{height:10px;background:var(--pan);border-radius:9px;overflow:hidden}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,#e5383b,#ffc93c,#2bb673,#3a86ff);transition:width .3s}
+.qn{font-size:15px;color:var(--gold);font-weight:800}
+.qt{font:900 clamp(23px,6.2vw,30px)/1.2 Nunito,system-ui,sans-serif;margin:0}
+.opt{background:var(--pan);border:2px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:12px}
+.opt p{margin:0;font-weight:800;font-size:19px;line-height:1.3}
+.opt div{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt button{min-height:52px;font-size:16px}
+.opt .hi{background:var(--gold);color:#1b1407}
+.opt .lo{background:#0a1120;color:var(--ink);border:2px solid var(--line)}
+.or{text-align:center;color:var(--mute);font-weight:800;margin:-6px 0}
+.hero{border-radius:22px;padding:24px 20px;color:#111}
+.hero h2{font-size:clamp(40px,11vw,58px)}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:4.5em minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:15px}
+.bar div{height:14px;background:#0a1120;border-radius:8px;overflow:hidden}
+.bar b{display:block;height:100%}
+.code{font:900 clamp(40px,12vw,64px)/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.05em;text-align:center;color:var(--gold);margin:10px 0}
+.two{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.wheel{width:100%;max-width:420px;display:block;margin:0 auto}
+.fun{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.fun div{background:#0a1120;border-radius:14px;padding:12px 14px}
+.fun b{display:block;color:var(--gold);font-size:14px}
+.nums{display:flex;flex-wrap:wrap;gap:8px}
+.nums button{min-width:50px;background:#0a1120;color:var(--ink);border:2px solid var(--line);padding:6px 12px;font-size:18px}
+.nums button.on{background:var(--gold);color:#1b1407;border-color:var(--gold)}
+.nums button.used{opacity:.4}
+.gl{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center}
+.gl .L{font:900 36px/1 Nunito,sans-serif;color:var(--gold);text-align:center}
+.sum{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.sum div{background:var(--pan);border-radius:14px;padding:12px 6px;text-align:center;font:900 24px/1.2 Nunito,sans-serif}
+.sum span{color:var(--gold)}
+</style>
+<div class="wrap" id="pw"></div>
+</section>
+
+<section id="tv" hidden>
+<style>
+#tv header{padding:28px 16px 4px;max-width:1240px;margin:0 auto}
+#tv header h1{font-size:clamp(40px,5.5vw,72px);color:var(--gold)}
+#tv header p{margin:8px 0 0;color:var(--mute);font-size:18px}
+.top{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start}
+.qrbox{background:#fff;color:#0c1426;border-radius:22px;padding:22px;text-align:center;display:grid;gap:12px}
+.qrbox .big{font-size:28px;font-weight:900}
+#qr{display:flex;justify-content:center}
+#qr img,#qr canvas{width:min(100%,340px)!important;height:auto!important}
+#qrmsg{font-size:14px;color:#3b4a60;overflow-wrap:anywhere}
+.qrbox input{background:#f3f5f9;color:#0c1426;border-color:#cfd6e2}
+.qrbox .ghost{color:#0c1426;border-color:#cfd6e2}
+.panel{background:var(--pan);border-radius:22px;padding:20px;display:grid;gap:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1 1 150px}
+#pc{text-transform:uppercase;letter-spacing:.06em}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;background:#0a1120;border-radius:999px;padding:4px 4px 4px 14px;font-weight:800}
+.chip button{min-height:40px;padding:0 12px;background:transparent;color:var(--mute);font-size:20px}
+.step{margin:48px 0 6px;font-size:clamp(34px,4.5vw,52px);color:var(--gold)}
+.lead{margin:0 0 18px;color:var(--mute);font-size:18px;max-width:72ch}
+.guess{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.gc{position:relative;border-radius:20px;padding:22px 20px 20px;display:flex;flex-direction:column;gap:12px;background:var(--pan);border:2px solid var(--line)}
+.gc.shown{color:#111;border-color:transparent}
+.gc .poem{font-size:19px;line-height:1.45;margin:0;padding-right:58px}
+.gc .poem span{display:block;margin-bottom:6px}
+.lt{position:absolute;top:14px;right:14px;width:50px;height:50px;border-radius:50%;background:var(--gold);color:#1b1407;display:grid;place-items:center;font:900 26px/1 Nunito,sans-serif}
+.who{background:#fff;border-radius:12px;padding:10px 12px;text-align:center;color:#0c1426}
+.who b{display:block;font-size:26px}
+.roster{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.roster span{background:var(--pan);border-radius:999px;padding:8px 16px;font-weight:800;font-size:19px}
+.roster b{color:var(--gold);margin-right:6px}
+.revgrid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));align-items:start}
+.revgrid .gc .poem{font-size:clamp(21px,2.2vw,28px)}
+.hits{display:flex;flex-wrap:wrap;gap:10px}
+.hb{background:#0a1120;color:var(--ink);border:2px solid var(--line);font-size:18px}
+.hb.on{background:#2bb673;border-color:#2bb673;color:#0c1426}
+.lb{display:grid;gap:10px}
+.lbr{display:grid;grid-template-columns:2.4em minmax(0,9em) minmax(0,1fr) 3.4em;gap:12px;align-items:center;font-size:20px;font-weight:800}
+.lbr div{height:18px;background:#0a1120;border-radius:9px;overflow:hidden}
+.lbr i{display:block;height:100%;background:var(--gold)}
+.lbr .rk{color:var(--gold);text-align:center}
+.lbr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.champ{background:var(--gold);color:#1b1407;border-radius:22px;padding:22px;margin-bottom:18px}
+.champ .fest{font-size:clamp(36px,5vw,58px)}
+.pal{display:flex;height:54px;border-radius:14px;overflow:hidden}
+.pal span{display:grid;place-items:center;font-weight:900;color:#111;font-size:16px;overflow:hidden;white-space:nowrap}
+.fam{max-width:680px;margin:0 auto}
+.cwrap{background:#080f1d;border-radius:22px;padding:8px}
+#const{width:100%;display:block}
+#const g[data-i]{cursor:pointer}
+#focus{margin-top:14px}
+.hl{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.hl .big{display:block;font-size:26px;line-height:1.15;margin:4px 0 6px;font-weight:900}
+.flist{display:grid;gap:8px;margin-top:8px}
+.fl{display:grid;grid-template-columns:7em minmax(0,1fr) 3.4em;gap:10px;align-items:center}
+.fl div{height:12px;background:#0a1120;border-radius:8px;overflow:hidden}
+.fl b{display:block;height:100%;background:var(--gold)}
+.fl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;margin-top:6px}
+.rec b{color:var(--gold);text-align:right}
+.cast{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.cast .card{border-top:8px solid var(--c)}
+.cast .nm{font-size:26px;font-weight:900;line-height:1.1}
+.cast dl{margin:10px 0 0;display:grid;gap:6px}
+.cast dt{font-size:14px;color:var(--gold);font-weight:800}
+.cast dd{margin:0}
+</style>
+<header>
+  <h1>Le quiz des couleurs du réveillon</h1>
+  <p>Scannez, répondez tous en même temps : vos résultats arrivent tout seuls ici. Gardez-les secrets, la suite, c'est « Qui est qui ? ».</p>
+</header>
+<div class="wrap">
+  <div class="top">
+    <div class="qrbox">
+      <div class="big">Scannez pour jouer</div>
+      <div id="qr"></div>
+      <div id="qrmsg"></div>
+    </div>
+    <div class="panel">
+      <h2 class="fest" style="font-size:34px">La bande</h2>
+      <p id="conn" class="small" style="margin:0">Connexion aux téléphones…</p>
+      <div id="live" class="chips"></div>
+      <p class="small" style="margin:0">Si un téléphone n’arrive pas à se connecter : tapez son prénom et le code de 7 caractères qu’il affiche.</p>
+      <form id="addf" class="row">
+        <input id="pn" placeholder="Prénom" maxlength="20" autocomplete="off">
+        <input id="pc" placeholder="Code, ex. K7P-2QXB" maxlength="10" autocomplete="off">
+        <button class="btn">Ajouter</button>
+      </form>
+      <p class="err" id="perr"></p>
+      <div class="chips" id="chips"></div>
+      <div class="row">
+        <button class="ghost" id="demo">Ajouter des joueurs d'essai</button>
+        <button class="ghost" id="clear">Tout effacer</button>
+      </div>
+    </div>
+  </div>
+  <div id="res"></div>
+</div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+{
+/* Couleurs : 0 rouge (extérieur + tête), 1 jaune (extérieur + cœur), 2 vert (intérieur + cœur), 3 bleu (intérieur + tête) */
+const COL=[
+ {c:'#e5383b',nom:'rouge',stress:'tu deviens autoritaire, impatient et cassant.',orage:'un coup de tonnerre',opp:'Il prend le temps que tu voudrais gagner, mais il voit les gens que tu risques de bousculer. Ralentis d’un cran avec lui : il te le rendra en fidélité.',manque:'personne pour trancher : le choix du resto risque de durer jusqu’en 2028.'},
+ {c:'#ffc93c',nom:'jaune',stress:'tu t’agites, tu parles plus fort et tu dramatises.',orage:'une tempête de mots',opp:'Il trouve que tu vas trop vite, tu trouves qu’il réfléchit trop. Ensemble, vous transformez une idée folle en projet qui tient debout.',manque:'ambiance studieuse en vue : quelqu’un doit lancer la musique.'},
+ {c:'#2bb673',nom:'vert',stress:'tu te tais, tu cèdes… puis tu rumines.',orage:'un lac parfaitement silencieux',opp:'Il te bouscule, mais il t’aide à oser et à trancher. Dis-lui clairement ce que tu penses : il préfère ça au silence.',manque:'qui va penser à remplir les verres et à raccompagner tout le monde ?'},
+ {c:'#3a86ff',nom:'bleu',stress:'tu te refermes, tu deviens froid et très critique.',orage:'un bloc de glace',opp:'Il t’épuise un peu, mais il t’apprend à lâcher prise et à t’amuser. Laisse-lui la scène, garde la notice.',manque:'personne n’a vérifié l’heure du dernier métro.'}
+];
+const TY=[
+ {col:0,name:'Le Chef d’Orchestre',tag:'Lève la baguette, et la soirée démarre.',
+  poem:['Je suis le premier coup de tambour de la nuit.','Là où j’entre, les chaises se vident et la piste se remplit.','Je n’attends pas minuit : je le fais sonner.'],
+  portrait:'Énergique, direct et entraînant, tu aimes que ça bouge et que ça avance. Tu prends naturellement la tête du groupe et tu transformes les envies en plans. Les défis te réveillent, l’attente t’use.',
+  forces:['Tu entraînes les autres','Tu décides sans traîner','Tu assumes tes choix','Tu as de l’énergie pour quatre'],faibles:['Tu peux décider à la place des autres','La patience n’est pas ton fort','Tu parles parfois avant d’écouter'],
+  decide:'Vite et à voix haute. Tu préfères une bonne décision tout de suite qu’une parfaite trop tard.',valeur:'Le moteur : sans toi, la bande serait encore en train de choisir le resto.',
+  faire:'Va droit au but, propose un défi, et laisse-lui la baguette de temps en temps.',eviter:'Les longs détours, les hésitations, les « on verra ».',angle:'En fonçant, tu ne vois pas toujours ceux qui n’ont pas suivi.',
+  progres:['Compter jusqu’à trois avant de trancher, et demander « et toi, t’en penses quoi ? »','Laisser un silence s’installer : quelqu’un d’autre le remplira.'],
+  soiree:'Tu lances le décompte, tu organises la photo de groupe et tu veux gagner le blind test.',cocktail:'Un Spritz en pichet : pour tout le monde, tout de suite.',animal:'Le lion, qui rugit le premier.',casse:'Le cerveau qui donne le top départ.',resolution:'« Cette année, je laisse les autres organiser. » Tiendra jusqu’au 3 janvier.',karaoke:'Un hymne de stade que toute la salle reprend.'},
+ {col:0,name:'Le Capitaine',tag:'Tient la barre, même dans la tempête.',
+  poem:['Je vois l’iceberg avant tout le monde.','Je parle peu, mais quand je parle, le navire change de cap.','Mon cœur est là, bien rangé sous l’uniforme.'],
+  portrait:'Exigeant, lucide et tourné vers les résultats, tu vas à l’essentiel avec méthode. Tu aimes que les choses soient efficaces et bien faites, et tu dis franchement ce qui ne va pas. C’est vers toi qu’on se tourne quand il faut trancher.',
+  forces:['Tu vois vite ce qui cloche','Tu restes lucide sous pression','Tu tiens tes objectifs','Ta parole est solide'],faibles:['Ta franchise peut piquer','Tu oublies parfois de dire merci','Tu as du mal à déléguer'],
+  decide:'Avec des faits et un objectif clair. Tu pèses le pour et le contre, puis tu ne reviens pas en arrière.',valeur:'La boussole : quand la bande se perd, c’est toi qui retrouves le nord.',
+  faire:'Arrive avec des faits, une proposition précise et une échéance.',eviter:'L’à-peu-près, les retards, les plaintes sans solution.',angle:'Tu juges sur les résultats, et tu oublies que l’effort compte aussi.',
+  progres:['Féliciter avant de corriger.','Accepter qu’une soirée réussie n’a pas besoin d’être optimisée.'],
+  soiree:'Tu as calculé l’heure du taxi et repéré la faille dans les règles du jeu.',cocktail:'Un whisky sec, sans glaçon ni discours.',animal:'L’aigle, qui voit tout de haut.',casse:'Le chef d’équipe qui a le plan, et le plan B.',resolution:'« Cette année, je lâche prise. » C’est planifié pour mars.',karaoke:'Un classique du rock, chanté juste, sans en faire trop.'},
+ {col:1,name:'Le Feu d’Artifice',tag:'Explose de couleurs, et tout le monde lève la tête.',
+  poem:['J’arrive en retard, mais c’est là que la fête commence.','J’ai dix idées par minute, et j’en réalise au moins une.','Je laisse derrière moi des rires et des paillettes.'],
+  portrait:'Spontané, expressif et plein d’idées, tu adores convaincre, rencontrer et lancer des projets. Ton enthousiasme est contagieux et tu rends n’importe quelle idée irrésistible. La routine t’éteint.',
+  forces:['Tu embarques tout le monde','Tu as mille idées','Tu sais convaincre','Tu rends tout plus drôle'],faibles:['Tu commences plus que tu ne finis','Les détails t’ennuient','Tu peux prendre toute la place'],
+  decide:'À l’instinct et à l’enthousiasme. Si ça te fait vibrer, c’est oui.',valeur:'L’étincelle : c’est toi qui proposes le voyage improvisé dont on parlera encore dans dix ans.',
+  faire:'Montre de l’enthousiasme, laisse-le raconter, parle des idées avant les détails.',eviter:'Les tableaux interminables et les « on a toujours fait comme ça ».',angle:'Tu promets avec sincérité… puis tu oublies.',
+  progres:['Finir un projet avant d’en lancer trois autres.','Écouter la fin des histoires des autres.'],
+  soiree:'Tu lances la musique, tu inventes un jeu à 23 h et tu racontes l’anecdote qui fait pleurer de rire.',cocktail:'Un cocktail bleu fluo, avec ombrelle et cierge magique.',animal:'Le perroquet, qui fait rire toute la jungle.',casse:'L’infiltré qui fait diversion avec un numéro de charme.',resolution:'« Cette année, je finis ce que je commence. » Trois nouveaux projets lancés dès janvier.',karaoke:'Un tube disco, chorégraphie comprise.'},
+ {col:1,name:'Le Soleil de Minuit',tag:'Ne se couche jamais tant qu’il reste quelqu’un à réchauffer.',
+  poem:['Je connais le prénom du chat de tout le monde.','Je fais les présentations, je recolle les morceaux.','Une fête n’est réussie que si personne n’est resté dans l’ombre.'],
+  portrait:'Chaleureux, ouvert et attentionné, tu crées du lien partout où tu passes. Tu mets les gens à l’aise, tu valorises chacun et tu sens l’ambiance d’une pièce en une seconde. Une réussite n’a de sens pour toi que partagée.',
+  forces:['Tu crées du lien','Tu encourages les autres','Tu sens l’ambiance','Chacun se sent bienvenu avec toi'],faibles:['Tu as du mal à dire non','Les critiques te touchent','Tu évites les sujets qui fâchent'],
+  decide:'En pensant d’abord à ce que ça va changer pour les gens. Tu demandes l’avis de tout le monde… parfois trop.',valeur:'Le ciment : c’est grâce à toi que la bande est encore une bande.',
+  faire:'Commence par la relation, souris, montre que tu tiens à lui.',eviter:'La froideur, l’ironie mordante, les conflits laissés en suspens.',angle:'À vouloir plaire à tout le monde, tu t’oublies.',
+  progres:['Dire non une fois par semaine, gentiment.','Accepter qu’un désaccord n’est pas une rupture.'],
+  soiree:'Tu trinques avec chacun, tu présentes les nouveaux et tu organises le câlin collectif de minuit.',cocktail:'Une sangria maison, à partager dans un grand saladier.',animal:'Le dauphin, joueur et toujours en bande.',casse:'Celui qui recrute l’équipe et la garde soudée.',resolution:'« Cette année, j’apprends à dire non. » Oui… enfin, on verra.',karaoke:'Une chanson française que tout le monde connaît par cœur.'},
+ {col:2,name:'Le Feu de Camp',tag:'Ne fait pas de bruit, mais tout le monde finit par s’asseoir autour.',
+  poem:['Je ne cherche pas la lumière, je la donne.','On vient me confier à voix basse ce qu’on ne dit à personne.','Je remarque toujours celui dont le verre est vide.'],
+  portrait:'Doux, patient et profondément bienveillant, tu écoutes vraiment et tu remarques ce que les autres ne voient pas. Tu préfères les conversations sincères aux grands rassemblements. On se confie facilement à toi.',
+  forces:['Tu écoutes sans juger','Tu apaises les tensions','Tu es d’une grande fidélité','Tu sens quand quelqu’un ne va pas bien'],faibles:['Tu gardes tes besoins pour toi','Tu évites le conflit, quitte à ruminer','Tu as du mal à te mettre en avant'],
+  decide:'Lentement, en écoutant ce que ressentent les autres et ce que tu ressens toi. Une fois décidé, tu t’y tiens.',valeur:'Le refuge : c’est avec toi qu’on finit la soirée pour parler vraiment.',
+  faire:'Prends le temps, demande son avis, et attends vraiment la réponse.',eviter:'Le brusquer, lui couper la parole, le mettre sous pression devant tout le monde.',angle:'Ton silence peut passer pour de l’accord.',
+  progres:['Dire « moi, j’aimerais… » au moins une fois par soirée.','Exprimer un désaccord avant qu’il ne devienne une rancune.'],
+  soiree:'Tu aides en cuisine, tu vas parler à celui qui est seul sur le canapé et tu raccompagnes tout le monde.',cocktail:'Un vin chaud à la cannelle, servi avec un plaid.',animal:'Le panda, doux et apaisant.',casse:'Celui qui convainc le gardien de les laisser passer, avec un sourire.',resolution:'« Cette année, je pense à moi. » Après avoir aidé tout le monde, bien sûr.',karaoke:'Une ballade douce, chantée en duo.'},
+ {col:2,name:'Le Phare',tag:'Le même chaque année, et c’est pour ça qu’on l’aime.',
+  poem:['Je ne bouge pas, et c’est pour ça qu’on me retrouve.','Les tempêtes passent, je reste.','Ceux qui reviennent après des années savent exactement où me trouver.'],
+  portrait:'Calme, loyal et constant, tu es le point d’ancrage de la bande. Tu tiens à tes amis, à tes valeurs et à tes rituels. Tu préfères la stabilité aux changements brusques, et ta parole vaut de l’or.',
+  forces:['Ta fiabilité est totale','Tu restes calme dans la tempête','Tu tiens tes engagements','Tu fais vivre les traditions de la bande'],faibles:['Les changements te déstabilisent','Tu dis oui au lieu de dire ce que tu penses','Tu peux être têtu en silence'],
+  decide:'Avec prudence, en t’appuyant sur ce qui a fait ses preuves. Tu n’aimes pas qu’on te presse.',valeur:'La mémoire : tu te souviens de tout, et tu fais en sorte que la bande se retrouve chaque année.',
+  faire:'Explique le pourquoi, préviens à l’avance, laisse-lui le temps.',eviter:'Les changements de dernière minute et les décisions imposées.',angle:'À trop protéger ce qui existe, tu passes à côté de belles surprises.',
+  progres:['Dire oui à une idée folle par an.','Donner ton avis avant qu’on te le demande.'],
+  soiree:'Tu as apporté le même plat que l’an dernier, et tout le monde l’attendait.',cocktail:'Une coupe de champagne, simple, à la bonne température.',animal:'La tortue, sage et toujours là.',casse:'Le chauffeur qui attend, moteur tournant, sans jamais paniquer.',resolution:'La même que l’an dernier. Et tu la tiendras.',karaoke:'Un grand classique que tes parents écoutaient déjà.'},
+ {col:3,name:'Le Hibou',tag:'Voit tout dans le noir, et n’en dit qu’une partie.',
+  poem:['J’observe la fête depuis le coin le plus confortable de la pièce.','Je parle peu, mais ma remarque de 2 h du matin, on s’en souviendra.','Je sais déjà qui va s’endormir en premier.'],
+  portrait:'Réfléchi, discret et observateur, tu analyses avant de parler et tu aimes comprendre en profondeur. Tu as un sens aigu du détail et de la qualité. Ton calme cache une grande richesse intérieure, et un humour pince-sans-rire redoutable.',
+  forces:['Tu observes tout','Tu réfléchis avant d’agir','Ton travail est soigné','Tu restes objectif'],faibles:['Tu peux sembler distant','Tu as du mal à te lancer sans toutes les infos','Le perfectionnisme te ralentit'],
+  decide:'Après avoir tout lu, tout comparé, et dormi dessus. Ta décision est rarement mauvaise, mais rarement rapide.',valeur:'Le détecteur : tu vois le problème trois semaines avant qu’il n’arrive.',
+  faire:'Donne les infos à l’avance, sois précis, laisse-lui le temps de réfléchir.',eviter:'Le bruit, la pression, les questions personnelles devant tout le monde.',angle:'Tu attends d’être sûr à 100 %, et l’occasion passe.',
+  progres:['Partager une idée avant qu’elle soit parfaite.','Prendre le micro au karaoké. Une fois. Rien qu’une.'],
+  soiree:'Tu observes la tablée et tu sors, au dessert, la phrase la plus drôle de la soirée.',cocktail:'Un gin tonic, avec un gin choisi après trois comparatifs.',animal:'Le chat, qui choisit ses câlins.',casse:'Le hacker qui coupe les caméras sans jamais sortir de la camionnette.',resolution:'« Cette année, je me lance sans réfléchir. » Décidé après mûre réflexion.',karaoke:'Tu passes ton tour. Mais tu connais toutes les paroles.'},
+ {col:3,name:'L’Horloger',tag:'A vérifié l’heure de minuit sur trois horloges.',
+  poem:['Je connais le prix de chaque seconde.','Mes plans ont des marges, et mes marges ont des plans.','Quand tout part de travers, c’est mon carnet qu’on vient chercher.'],
+  portrait:'Logique, rigoureux et exigeant, tu cherches toujours la meilleure méthode. Tu aimes les systèmes qui fonctionnent, les arguments solides et les décisions fondées. Tu as souvent raison, et tu le sais.',
+  forces:['Tu penses à tout','Tes analyses sont solides','Tu améliores ce que tu touches','Tu es organisé et fiable'],faibles:['Tu peux paraître critique','Tu as du mal à lâcher prise','Les émotions des autres te déroutent parfois'],
+  decide:'Avec une méthode, des critères et parfois un tableau. Les sentiments sont une donnée parmi d’autres.',valeur:'Le filet de sécurité : grâce à toi, personne n’a oublié son passeport.',
+  faire:'Apporte des arguments, des sources et un plan clair.',eviter:'L’improvisation sans raison, les chiffres faux, les promesses floues.',angle:'Tu corriges l’erreur, et tu oublies de saluer l’effort.',
+  progres:['Laisser une soirée sans planning. Juste une.','Dire ce que tu ressens, pas seulement ce que tu penses.'],
+  soiree:'Tu as préparé la liste des courses, le plan de table et une rallonge de secours.',cocktail:'Un Old Fashioned, dosé au millilitre.',animal:'La fourmi, organisée et infatigable.',casse:'Celui qui a chronométré les rondes des gardes.',resolution:'Un tableau de suivi pour tes douze résolutions. Avec graphiques.',karaoke:'Une chanson techniquement difficile, réussie note pour note.'}
+];
+const OPP=[5,4,6,7,1,0,2,3];
+/* [question, réponse « + », réponse « − », axe]. E : vers les autres / vers soi. T : tête / cœur. N : idées / concret. J : planifié / improvisé. sE, sT : les mêmes axes sous pression */
+const Q=[
+ ['Tu gagnes au loto. Pour fêter ça :','Tu privatises un bar pour toute la bande','Tu disparais trois mois dans un chalet sans réseau','E'],
+ ['Ton pote chante faux au karaoké, mais avec tout son cœur :','Tu lui souffles discrètement une chanson plus basse','Tu applaudis plus fort que tout le monde','T'],
+ ['Les vacances entre potes :','Un tableau partagé, chaque journée prévue','Un billet aller, et on verra bien','J'],
+ ['Tu racontes un film à quelqu’un :','Le sens caché, et ta théorie sur la suite','L’histoire, scène par scène','N'],
+ ['Quand ça chauffe vraiment, tu…','Parles plus fort et plus vite','Deviens très calme. Beaucoup trop calme.','sE'],
+ ['Il est 1 h du matin, la fête bat son plein. Ton corps réclame :','« Encore une chanson ! »','« Un plaid. Un canapé. Maintenant. »','E'],
+ ['Dans un film catastrophe, tu es…','Celui qui calcule la trajectoire de la météorite','Celui qui retourne chercher le chien','T'],
+ ['Les cadeaux de Noël, tu les avais achetés…','En novembre, emballés et étiquetés','Le 24 à 17 h 55, à la station-service','J'],
+ ['À bout de nerfs, tu te transformes en…','Robot : réponses courtes, ton glacial','Hérisson : tout te pique','sT'],
+ ['Coincé dans un ascenseur avec un inconnu :','Dix minutes plus tard, vous avez prévu un apéro','Tu fixes passionnément les boutons d’étage','E'],
+ ['Si tu pouvais voyager dans le temps :','Le futur, pour voir ce qu’on va inventer','Le passé, pour voir comment c’était vraiment','N'],
+ ['Au Trivial Pursuit, un ami se trompe et proteste :','Une erreur reste une erreur','Tu lui donnes le point, c’est le réveillon','T'],
+ ['Ton tiroir à bazar :','Il n’existe pas','Trois câbles mystère et une pile peut-être chargée','J'],
+ ['Après une grosse dispute :','Tu as besoin d’en parler tout de suite','Tu pars marcher, seul, longtemps','sE'],
+ ['Le micro du karaoké passe de main en main :','Tu l’attrapes avant qu’il n’arrive','Tu te découvres une passion pour la vaisselle','E'],
+ ['Tu dois choisir un chiot dans une portée :','Celui dont le caractère colle à ta vie','Celui qui t’a regardé avec ses grands yeux','T'],
+ ['Dans les nuages, tu vois plutôt…','Un dragon qui mange une baguette','Des cumulus : il va pleuvoir','N'],
+ ['Débordé, tu te raccroches à…','Ta liste, ton planning, ton chrono','Un câlin et quelqu’un qui te dit que ça va aller','sT'],
+ ['Ton super-pouvoir rêvé :','Être à toutes les fêtes en même temps','Devenir invisible quand tu veux','E'],
+ ['La phrase qu’on gravera sur ta tombe :','« J’avais raison. »','« On l’aimait beaucoup. »','T'],
+ ['Le resto prévu est complet, changement de programme :','Ta soirée est un peu gâchée','Génial, une aventure !','J'],
+ ['Pour monter un meuble en kit :','Un coup d’œil à l’image sur la boîte, et c’est parti','La notice à la lettre, vis par vis','N'],
+ ['Le four lâche, les invités sonnent à la porte :','« TOUT LE MONDE EN CUISINE ! »','Tu t’éclipses une minute pour respirer','sE'],
+ ['Une idée géniale te vient sous la douche :','Tu sors en serviette pour la raconter','Tu la gardes au chaud et tu la peaufines en secret','E'],
+ ['Il reste une part de gâteau et deux gourmands :','On la coupe au millimètre, c’est plus juste','On la laisse à celui qui en a le plus envie','T'],
+ ['Le départ en week-end est fixé à 9 h :','À 8 h 45, tu es prêt, sac fermé','À 8 h 59, tu cherches encore ton chargeur','J'],
+ ['On te critique injustement :','Tu démontes l’argument point par point','Tu y repenses pendant trois jours','sT'],
+ ['En soirée, ta conversation préférée :','« Et si on partait tous vivre sur une île ? »','« Raconte-moi ton dernier voyage, en vrai. »','N'],
+ ['Un week-end entier seul, sans aucun plan :','Au deuxième jour, tu parles à tes plantes','Le paradis. Trop court.','E'],
+ ['Tu es capitaine d’un bateau qui coule :','Tu organises l’évacuation, dans l’ordre','Tu remontes le moral de tout le monde','T'],
+ ['Ton frigo :','Rangé par date de péremption','Une surprise à chaque ouverture','J'],
+ ['Une journée pourrie au boulot. Le soir :','Tu appelles quelqu’un pour vider ton sac','Plateau télé, en silence','sE'],
+ ['Un nouveau gadget arrive à la maison :','Tu imagines déjà tout ce qu’on pourrait en faire','Tu veux surtout savoir s’il marche vraiment','N'],
+ ['Un ami te montre sa nouvelle coupe. Ratée.','La vérité, avec tact, mais la vérité','« Ça te va super bien ! »','T'],
+ ['Vol annulé en plein voyage :','Tu cherches tout de suite le plan B le plus efficace','Le plus important, c’est de rester soudés','sT'],
+ ['Ton anniversaire idéal :','Une soirée surprise à quarante','Un resto avec tes trois personnes préférées','E']
+];
+const NQ=Q.length,LET='ABCDEFGHIJKLMNOP',AX=['E','T','N','J','sE','sT'];
+const CNT=AX.map(a=>Q.filter(q=>q[3]===a).length),RAD=CNT.map(c=>4*c+1);
+const AL='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+const sums=ans=>{const s=[0,0,0,0,0,0];ans.forEach((v,i)=>s[AX.indexOf(Q[i][3])]+=v);return s};
+const enc=s=>{let n=0;for(let i=5;i>=0;i--)n=n*RAD[i]+(s[i]+2*CNT[i]);let o='';for(let i=0;i<6;i++){o+=AL[n%32];n=Math.floor(n/32)}let ck=0;for(let i=0;i<6;i++)ck+=(i+3)*AL.indexOf(o[i]);o+=AL[(ck+5)%32];return o.slice(0,3)+'-'+o.slice(3)};
+const dec=t=>{t=(t||'').toUpperCase().replace(/[^0-9A-Z]/g,'');if(t.length!==7)return null;const v=[...t].map(ch=>AL.indexOf(ch));if(v.some(x=>x<0))return null;let ck=0;for(let i=0;i<6;i++)ck+=(i+3)*v[i];if((ck+5)%32!==v[6])return null;let n=0;for(let i=5;i>=0;i--)n=n*32+v[i];const s=[];for(let i=0;i<6;i++){s.push(n%RAD[i]-2*CNT[i]);n=Math.floor(n/RAD[i])}return n?null:s};
+const quad=(e,t)=>e>0?(t>0?0:1):(t>0?3:2);
+const pct=(e,t)=>{const k=.85;return[(1+e*k)*(1+t*k),(1+e*k)*(1-t*k),(1-e*k)*(1-t*k),(1-e*k)*(1+t*k)].map(x=>Math.round(x*25))};
+function prof(sm){
+  const v={};AX.forEach((a,i)=>v[a]=sm[i]/(2*CNT[i]));
+  const e=v.E,t=v.T,e2=e+.2*v.sE,t2=t+.2*v.sT,col=quad(e2||v.N||1,t2||v.J||1);
+  const ed=Math.abs(e2)>Math.abs(t2)||(Math.abs(e2)===Math.abs(t2)&&v.N>=0);
+  const typ=[[0,1],[2,3],[5,4],[6,7]][col][ed?0:1],p=pct(e,t);
+  const ord=[0,1,2,3].sort((x,y)=>p[y]-p[x]),sec=ord[0]===col?ord[1]:ord[0];
+  const se=.4*e+.6*v.sE,st=.4*t+.6*v.sT;
+  return{e,t,n:v.N,j:v.J,col,typ,p,ord,sec,se,st,ps:pct(se,st),scol:quad(se||e||1,st||t||1),r:Math.hypot(e,t)/Math.SQRT2};
+}
+const facets=r=>[
+  r.n>.25?'Tête dans les étoiles : tu vois d’abord les idées, les possibles et la suite de l’histoire.':r.n<-.25?'Pieds sur terre : tu fais confiance aux faits, à l’expérience et au concret.':'Entre étoiles et terre ferme : tu passes facilement des idées au concret.',
+  r.j>.25?'Plan de vol : tu aimes que ce soit prévu, cadré et bouclé à l’heure.':r.j<-.25?'Esprit d’improvisation : tu gardes les options ouvertes, et l’imprévu te réussit.':'Souple : tu planifies ce qui compte et tu improvises le reste.',
+  r.r<.3?'Profil très équilibré : tu as un peu des quatre couleurs et tu t’adaptes à tout le monde.':r.r>.7?'Profil très marqué : ta couleur se voit de loin.':'Profil net, avec de vraies nuances.'
+];
+const poem=r=>[...TY[r.typ].poem,
+  r.n>.25?'Mon regard est déjà en 2030.':r.n<-.25?'Je ne crois que ce que je touche.':'J’ai la tête dans les étoiles et les pieds dans mes chaussons.',
+  r.j>.25?'Ma montre avance de cinq minutes, exprès.':r.j<-.25?'Mes plans s’écrivent au crayon, et je garde la gomme.':'J’ai un plan. Parfois deux. Parfois aucun.',
+  'Quand l’orage gronde, je deviens '+COL[r.scol].orage+'.'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const $=id=>document.getElementById(id);
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const bars=(p,ord)=>ord.map(k=>`<div class="bar"><span>${cap(COL[k].nom)}</span><div><b style="width:${p[k]}%;background:${COL[k].c}"></b></div><span>${p[k]} %</span></div>`).join('');
+
+/* Roue : haut = vers les autres, bas = vers soi, gauche = tête, droite = cœur */
+function wheel(pts,S){
+  const c=S/2,R=S/2-6,f=S>450?19:13;
+  const pos=(e,t)=>{let x=-t,y=e;const h=Math.hypot(x,y);if(h>1){x/=h;y/=h}return[c+x*R*.84,c-y*R*.84]};
+  let s=`<svg class="wheel" viewBox="0 0 ${S} ${S}" role="img" aria-label="Roue des quatre couleurs">`;
+  [[`M${c} ${c}L${c-R} ${c}A${R} ${R} 0 0 1 ${c} ${c-R}Z`,0],[`M${c} ${c}L${c} ${c-R}A${R} ${R} 0 0 1 ${c+R} ${c}Z`,1],[`M${c} ${c}L${c+R} ${c}A${R} ${R} 0 0 1 ${c} ${c+R}Z`,2],[`M${c} ${c}L${c} ${c+R}A${R} ${R} 0 0 1 ${c-R} ${c}Z`,3]].forEach(([d,k])=>s+=`<path d="${d}" fill="${COL[k].c}" opacity=".9"/>`);
+  s+=`<g fill="none" stroke="#0c1426" stroke-opacity=".3" stroke-width="2"><circle cx="${c}" cy="${c}" r="${R*.33}"/><circle cx="${c}" cy="${c}" r="${R*.66}"/></g>`;
+  const lb=(x,y,t,a)=>`<text x="${x}" y="${y}" fill="#0c1426" fill-opacity=".75" font-size="${f}" font-weight="900" text-anchor="${a}" dominant-baseline="middle">${t}</text>`;
+  s+=lb(c,c-R+f*1.1,'Vers les autres','middle')+lb(c,c+R-f*1.1,'Vers soi','middle')+lb(c-R+f*.6,c,'Tête','start')+lb(c+R-f*.6,c,'Cœur','end');
+  const seen={};
+  pts.forEach(p=>{let [x,y]=pos(p.e,p.t);const key=Math.round(x/8)+','+Math.round(y/8);const k=seen[key]=(seen[key]||0)+1;if(k>1){const a=k*2.4;x+=Math.cos(a)*f*1.2;y+=Math.sin(a)*f*1.2}p.x=x;p.y=y});
+  pts.forEach(p=>{if(p.from){const q=pts[p.from-1];s+=`<line x1="${q.x}" y1="${q.y}" x2="${p.x}" y2="${p.y}" stroke="#0c1426" stroke-width="3" stroke-dasharray="6 5"/>`}});
+  pts.forEach(p=>{
+    const r=S>450?11:9,anc=p.x>c+R*.35?'end':'start',dx=anc==='end'?-r-6:r+6;
+    s+=`<circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${p.hollow?'#ffffff99':'#fff'}" stroke="#0c1426" stroke-width="3"${p.hollow?' stroke-dasharray="4 3"':''}/>`;
+    s+=`<text x="${p.x+dx}" y="${p.y}" fill="#fff" stroke="#0c1426" stroke-width="4" paint-order="stroke" font-size="${f+1}" font-weight="900" text-anchor="${anc}" dominant-baseline="middle">${esc(p.label)}</text>`;
+  });
+  return s+'</svg>';
+}
+
+/* ---------- Joueur ---------- */
+let P=ld('cq4-p',{name:'',ans:[]});
+let room=null,LIVE=null,LIVEJ='',SC=null;
+const saveP=()=>{sv('cq4-p',P);pushP()};
+function pushP(){
+  if(!room||location.hash!=='#jouer')return;
+  const done=P.started&&P.ans.length>=NQ,ga=P.ga;
+  room.presence({app:'cq',name:P.started?P.name:null,q:P.started?P.ans.length:0,code:done?enc(sums(P.ans)):null,key:ga?ga.key:null,bets:ga&&ga.lock?ga.b:null}).catch(()=>{});
+}
+function updSync(){
+  const el=$('sync');if(!el)return;
+  el.textContent=LIVE&&LIVE.roster.includes(P.name)?'✓ Ton résultat est bien arrivé sur la télé.':room&&room.ok?'Envoi à la télé en cours… Si ton prénom n’apparaît pas à l’écran, dicte ce code à l’hôte.':'Dicte ce code à l’hôte pour apparaître sur la télé.';
+}
+const H1=t=>`<h1 class="fest" style="font-size:clamp(40px,11vw,58px);color:var(--gold)">${t}</h1>`;
+function renderP(){
+  const w=$('pw');
+  if(P.view==='g'&&P.ans.length>=NQ){renderG();return}
+  if(!P.started){
+    w.innerHTML=`${H1('Quelle couleur de réveillon es-tu ?')}
+    <p style="margin:0">36 duels. Pour chacun, dis si c’est <b>carrément</b> toi ou <b>plutôt</b> toi. Il n’y a pas de bonne réponse, et inutile d’essayer de deviner où ça mène : chaque question compte pour un petit bout de ta personnalité.</p>
+    <p class="small" style="margin:0">Environ 6 minutes. Tout le monde joue en même temps. Garde ton résultat secret jusqu’au jeu « Qui est qui ? ».</p>
+    <form id="pf" style="display:grid;gap:12px"><label style="display:grid;gap:6px;font-weight:800">Ton prénom<input id="pname" maxlength="20" autocomplete="off"></label><button class="btn">C’est parti</button></form>
+    <p class="err" id="pferr"></p>`;
+    $('pname').value=P.name||'';
+    $('pf').onsubmit=e=>{e.preventDefault();const n=$('pname').value.trim();if(!n){$('pferr').textContent='Il manque ton prénom.';return}P={name:n,ans:[],started:1};saveP();renderP()};
+    return;
+  }
+  const i=P.ans.length;
+  if(i<NQ){
+    const q=Q[i],sides=Math.random()<.5?[1,-1]:[-1,1];
+    const opt=sg=>`<div class="opt"><p>${sg>0?q[1]:q[2]}</p><div><button class="hi" data-v="${2*sg}">Carrément moi</button><button class="lo" data-v="${sg}">Plutôt moi</button></div></div>`;
+    w.innerHTML=`<div class="prog"><i style="width:${i/NQ*100}%"></i></div><div class="qn">Question ${i+1} sur ${NQ}</div><h2 class="qt">${q[0]}</h2>
+    ${opt(sides[0])}<div class="or">ou</div>${opt(sides[1])}
+    ${i?'<button class="ghost" id="back" style="align-self:flex-start">← Question précédente</button>':''}`;
+    w.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{P.ans.push(+b.dataset.v);saveP();renderP();scrollTo(0,0)});
+    if(i)$('back').onclick=()=>{P.ans.pop();saveP();renderP()};
+    return;
+  }
+  const r=prof(sums(P.ans)),T=TY[r.typ],M=COL[r.col],F=facets(r),O=TY[OPP[r.typ]];
+  const dj=r.j>.25?' Et une fois décidé, tu veux que ce soit calé.':r.j<-.25?' Et tu te gardes toujours le droit de changer d’avis.':'';
+  w.innerHTML=`<div class="hero" style="background:${M.c}"><div style="font-weight:800">${esc(P.name)}, tu es…</div><h2>${T.name}</h2><p style="margin:8px 0 0;font-weight:800">${T.tag}</p><p style="margin:8px 0 0">${r.ord.map(k=>cap(COL[k].nom)+' '+r.p[k]+' %').join(' · ')}</p></div>
+  <div class="card"><p id="sync" style="margin:0 0 8px;font-weight:800"></p><h3>Ton code de secours</h3><div class="code">${enc(sums(P.ans))}</div><p class="small" style="text-align:center;margin:0">Et cache ton écran : les autres vont devoir te deviner !</p></div>
+  <button class="btn" id="toG" style="min-height:64px;font-size:19px">Jouer à Qui est qui ?</button>
+  <div class="card"><h3>Ton portrait</h3><p>${T.portrait}</p><ul style="margin-top:10px">${F.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+  <div class="card"><h3>Ta place sur la roue</h3>${wheel([{e:r.e,t:r.t,label:'Toi'},{e:r.se,t:r.st,label:'Sous pression',hollow:true,from:1}],340)}<p class="small" style="margin-top:8px">Plus ton point est loin du centre, plus ta couleur est marquée. Le point pointillé montre où tu glisses quand ça chauffe.</p></div>
+  <div class="two"><div class="card bars"><h3>Au naturel</h3>${bars(r.p,r.ord)}</div><div class="card bars"><h3>Sous pression</h3>${bars(r.ps,[0,1,2,3].sort((x,y)=>r.ps[y]-r.ps[x]))}</div></div>
+  <div class="two"><div class="card"><h3>Tes forces</h3><ul>${T.forces.map(x=>`<li>${x}</li>`).join('')}</ul></div><div class="card"><h3>Tes faiblesses possibles</h3><ul>${T.faibles.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>
+  <div class="card"><h3>Comment tu décides</h3><p>${T.decide}${dj}</p></div>
+  <div class="card"><h3>Ta valeur dans la bande</h3><p>${T.valeur}</p></div>
+  <div class="two"><div class="card"><h3>Pour bien communiquer avec toi</h3><p>${T.faire}</p></div><div class="card"><h3>À éviter avec toi</h3><p>${T.eviter}</p></div></div>
+  <div class="card"><h3>Sous pression</h3><p>${r.scol===r.col?'Tu restes fidèle à ta couleur, mais en plus intense : ':'Tu glisses vers le '+COL[r.scol].nom+' : '}${COL[r.scol].stress}</p></div>
+  <div class="card"><h3>Ton angle mort</h3><p>${T.angle}</p></div>
+  <div class="card"><h3>Ton opposé : ${O.name}</h3><p>${M.opp}</p></div>
+  <div class="card"><h3>Tes pistes pour 2027</h3><ul>${T.progres.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+  <div class="card"><h3>Version soirée</h3><div class="fun">
+    <div><b>Au réveillon</b>${T.soiree}</div><div><b>Ton cocktail</b>${T.cocktail}</div><div><b>Ton animal totem</b>${T.animal}</div>
+    <div><b>Ton rôle dans un film de braquage</b>${T.casse}</div><div><b>Ton style au karaoké</b>${T.karaoke}</div><div><b>Ta résolution qui ne tiendra pas</b>${T.resolution}</div></div></div>
+  <button class="ghost" id="again">Recommencer le quiz</button>
+  <p class="small" style="margin:0">Jeu inspiré du modèle des quatre couleurs (d’après les types de Jung). Pour rire, pas pour diagnostiquer.</p>`;
+  updSync();
+  $('toG').onclick=()=>{P.view='g';saveP();renderP();scrollTo(0,0)};
+  const ag=$('again');
+  ag.onclick=()=>{if(ag.dataset.s){P={name:'',ans:[]};saveP();renderP();scrollTo(0,0)}else{ag.dataset.s=1;ag.textContent='Sûr ? Ton résultat sera effacé. Touche encore pour confirmer.'}};
+}
+function renderGA(){
+  const w=$('pw'),S=LIVE,me=P.name,back='<button class="ghost" id="toRes">← Revoir mon profil</button>';
+  const bind=()=>{const b=$('toRes');if(b)b.onclick=()=>{P.view='';saveP();renderP();scrollTo(0,0)};const m=$('man');if(m)m.onclick=()=>{P.manual=1;saveP();renderG();scrollTo(0,0)}};
+  if(!S.roster.includes(me)){
+    w.innerHTML=`${H1('Qui est qui ?')}<p style="margin:0">La télé n’a pas encore reçu ton résultat. Patiente quelques secondes… Si rien ne bouge, dicte ce code à l’hôte :</p><div class="code">${enc(sums(P.ans))}</div>${back}<button class="ghost" id="man">Jouer avec les numéros</button>`;
+    bind();return;
+  }
+  const key=S.roster.join('|');
+  if(!P.ga||P.ga.key!==key){const had=P.ga&&Object.keys(P.ga.b).length;P.ga={key,b:{},lock:0,reset:had};saveP()}
+  const G=P.ga,n=S.roster.length,L=LET.slice(0,n).split(''),opts=['moi',...S.roster.filter(x=>x!==me)];
+  const sc=S.ph==='end'&&S.sc&&S.sc[me];
+  const top=sc?`<div class="hero" style="background:var(--gold)"><div style="font-weight:800">Ton score à « Qui est qui ? »</div><h2>${sc[0]} / ${sc[2]}</h2><p style="margin:6px 0 0;font-weight:800">${sc[1]===1?'Champion de la soirée !':sc[1]+'e place'}</p></div>`:'';
+  const show=v=>v==='moi'?'moi':esc(v);
+  if(G.lock){
+    w.innerHTML=`${top}${H1('Mes paris')}<p style="margin:0">${S.ph==='bet'?'Paris verrouillés et envoyés à la télé ! Attends que tout le monde ait fini.':S.ph==='rev'?'Révélations en cours : regarde la télé !':'Partie terminée. Le classement est sur la télé.'}</p>
+    <div class="card"><div class="flist">${L.map(l=>`<div style="display:flex;gap:12px;font-size:20px;font-weight:800"><span style="color:var(--gold);width:1.4em">${l}</span><span>${show(G.b[l])}</span></div>`).join('')}</div></div>${back}`;
+    bind();return;
+  }
+  if(S.ph!=='bet'){w.innerHTML=`${top}${H1('Trop tard !')}<p style="margin:0">Les révélations ont commencé sans tes paris. Suis le jeu sur la télé.</p>${back}`;bind();return}
+  const used=new Set(Object.values(G.b)),done=L.filter(l=>G.b[l]!==undefined).length;
+  w.innerHTML=`<div class="qn">${done} portrait${done>1?'s':''} sur ${n}</div>${H1('Mes paris')}
+  ${G.reset?'<p class="err" style="margin:0">Un nouveau joueur est arrivé : la liste a changé, refais tes paris.</p>':''}
+  <p class="small" style="margin:0">Lis les portraits sur la télé. Pour chaque lettre, touche le prénom de la personne. L’une des lettres, c’est toi : touche « Moi ».</p>
+  ${L.map(l=>`<div class="card gl"><div class="L">${l}</div><div class="nums">${opts.map((o,k)=>`<button data-l="${l}" data-k="${k}" class="${G.b[l]===o?'on':used.has(o)?'used':''}">${o==='moi'?'Moi':esc(o)}</button>`).join('')}</div></div>`).join('')}
+  <button class="btn" id="gLock"${done===n?'':' disabled'}>${done===n?'Verrouiller et envoyer mes paris':'Encore '+(n-done)+' portrait'+(n-done>1?'s':'')+' à attribuer'}</button>${back}`;
+  w.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const v=opts[+b.dataset.k];for(const k in G.b)if(G.b[k]===v)delete G.b[k];G.b[b.dataset.l]=v;G.reset=0;saveP();renderGA()});
+  const lk=$('gLock');lk.onclick=()=>{if(done!==n)return;if(lk.dataset.s){G.lock=1;saveP();renderGA();scrollTo(0,0)}else{lk.dataset.s=1;lk.textContent='Sûr ? Plus de retour en arrière. Touche encore.'}};
+  bind();
+}
+function renderG(){
+  if(room&&LIVE&&!P.manual){renderGA();return}
+  const w=$('pw'),G=P.g||(P.g={n:0,me:0,b:{}});
+  const sg=()=>{saveP();renderG()};
+  const rng=(a,b)=>Array.from({length:b-a+1},(_,k)=>a+k);
+  const toRes=()=>{const b=$('toRes');if(b)b.onclick=()=>{P.view='';saveP();renderP();scrollTo(0,0)}};
+  if(!G.ready){
+    w.innerHTML=`${H1('Qui est qui ?')}
+    <p style="margin:0">Sur la télé, chaque portrait porte une lettre et chaque joueur un numéro. À toi de retrouver qui se cache derrière chaque portrait. Celui qui en trouve le plus connaît le mieux la bande !</p>
+    <div class="card"><h3>Combien de joueurs à la télé ?</h3><div class="nums">${rng(2,16).map(x=>`<button data-n="${x}" class="${G.n===x?'on':''}">${x}</button>`).join('')}</div></div>
+    ${G.n?`<div class="card"><h3>Ton numéro sur la télé</h3><div class="nums">${rng(1,G.n).map(x=>`<button data-m="${x}" class="${G.me===x?'on':''}">${x}</button>`).join('')}</div></div>`:''}
+    <button class="btn" id="gGo"${G.n&&G.me?'':' disabled'}>Faire mes paris</button>
+    <button class="ghost" id="toRes">← Revoir mon profil</button>`;
+    w.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{G.n=+b.dataset.n;if(G.me>G.n)G.me=0;sg()});
+    w.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{G.me=+b.dataset.m;sg()});
+    $('gGo').onclick=()=>{if(G.n&&G.me){G.ready=1;G.b={};G.lock=0;sg();scrollTo(0,0)}};
+    toRes();return;
+  }
+  const L=LET.slice(0,G.n).split(''),opts=['moi',...rng(1,G.n).filter(x=>x!==G.me)];
+  const used=new Set(Object.values(G.b)),done=L.filter(l=>G.b[l]!==undefined).length;
+  if(G.lock){
+    w.innerHTML=`${H1('Mes paris')}
+    <p style="margin:0">Paris verrouillés ! Pendant les révélations, montre ton écran si on te le demande.</p>
+    <div class="sum">${L.map(l=>`<div><span>${l}</span> → ${G.b[l]==='moi'?'moi':G.b[l]}</div>`).join('')}</div>
+    <button class="ghost" id="toRes">← Revoir mon profil</button>
+    <button class="ghost" id="gNew">Nouvelle partie</button>`;
+    const nb=$('gNew');nb.onclick=()=>{if(nb.dataset.s){P.g={n:G.n,me:G.me,b:{}};sg();scrollTo(0,0)}else{nb.dataset.s=1;nb.textContent='Sûr ? Tes paris seront effacés. Touche encore pour confirmer.'}};
+    toRes();return;
+  }
+  w.innerHTML=`<div class="qn">${done} portrait${done>1?'s':''} sur ${G.n}</div>${H1('Mes paris')}
+  <p class="small" style="margin:0">Tu es le n°${G.me}, sur ${G.n} joueurs. Pour chaque lettre, touche le numéro de la personne. L’une des lettres, c’est toi : touche « Moi ».</p>
+  ${L.map(l=>`<div class="card gl"><div class="L">${l}</div><div class="nums">${opts.map(o=>`<button data-l="${l}" data-v="${o}" class="${G.b[l]===o?'on':used.has(o)?'used':''}">${o==='moi'?'Moi':o}</button>`).join('')}</div></div>`).join('')}
+  <button class="btn" id="gLock"${done===G.n?'':' disabled'}>${done===G.n?'Verrouiller mes paris':'Encore '+(G.n-done)+' portrait'+(G.n-done>1?'s':'')+' à attribuer'}</button>
+  <button class="ghost" id="gSet">Changer le nombre de joueurs ou mon numéro</button>`;
+  w.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const v=b.dataset.v==='moi'?'moi':+b.dataset.v;for(const k in G.b)if(G.b[k]===v)delete G.b[k];G.b[b.dataset.l]=v;sg()});
+  const lk=$('gLock');lk.onclick=()=>{if(done!==G.n)return;if(lk.dataset.s){G.lock=1;sg();scrollTo(0,0)}else{lk.dataset.s=1;lk.textContent='Sûr ? Plus de retour en arrière. Touche encore pour verrouiller.'}};
+  $('gSet').onclick=()=>{G.ready=0;sg();scrollTo(0,0)};
+}
+
+/* ---------- Écran télé ---------- */
+let H=ld('cq4-h',{pl:[]}),sel=-1,cur=null;
+if(!H.gid){H.gid=Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join('');}
+const resetGame=()=>{H.g={ph:'bet',k:0,rev:0,h:{}}};
+if(!H.g)resetGame();
+const ro=new ResizeObserver(()=>{if(cur)drawConst()});
+function drawQR(){
+  const q=$('qr');q.innerHTML='';
+  if(!/^https?:/.test(location.protocol)){$('qrmsg').textContent='Mettez d’abord ce fichier en ligne (Netlify, GitHub Pages…) et ouvrez-le depuis son adresse web : le QR code apparaîtra ici.';return}
+  const url=location.origin+location.pathname+'?g='+H.gid+'#jouer';
+  if(window.QRCode){new QRCode(q,{text:url,width:340,height:340,colorDark:'#0c1426',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});$('qrmsg').textContent='Partie '+H.gid+' · '+url}
+  else $('qrmsg').textContent='QR code indisponible. Envoyez ce lien : '+url;
+}
+const perr=t=>$('perr').textContent=t;
+$('addf').onsubmit=e=>{
+  e.preventDefault();
+  const n=$('pn').value.trim(),s=dec($('pc').value);
+  if(!n){perr('Il manque le prénom.');return}
+  if(!s){perr('Code invalide : vérifiez les 7 caractères.');return}
+  const ex=H.pl.findIndex(p=>p.n.toLowerCase()===n.toLowerCase());
+  if(ex<0&&H.pl.length>=16){perr('16 joueurs maximum.');return}
+  if(ex>=0)H.pl[ex]={n,s};else H.pl.push({n,s});
+  resetGame();sv('cq4-h',H);$('pn').value='';$('pc').value='';perr('');$('pn').focus();sel=-1;renderChips();renderRes();
+};
+function renderChips(){
+  $('chips').innerHTML=H.pl.map((p,i)=>`<span class="chip">${esc(p.n)}${p.demo?' <span class="small">(essai)</span>':''}<button data-x="${i}" aria-label="Retirer ${esc(p.n)}">×</button></span>`).join('')||'<span class="small">Personne pour l’instant.</span>';
+  $('chips').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{H.pl.splice(+b.dataset.x,1);resetGame();sv('cq4-h',H);sel=-1;renderChips();renderRes()});
+}
+$('demo').onclick=()=>{
+  [['Julie',1,-1],['Marco',1,1],['Sarah',-1,-1],['Kevin',-1,1],['Inès',1,-1],['Thomas',-1,-1]].forEach(([n,fe,ft])=>{
+    if(H.pl.some(p=>p.n===n)||H.pl.length>=16)return;
+    const f={E:fe,sE:fe,T:ft,sT:ft,N:Math.random()<.5?1:-1,J:Math.random()<.5?1:-1};
+    H.pl.push({n,s:sums(Q.map(q=>{const sgn=Math.random()<.75?f[q[3]]:-f[q[3]];return sgn*(Math.random()<.5?2:1)})),demo:1});
+  });
+  resetGame();sv('cq4-h',H);sel=-1;renderChips();renderRes();
+};
+const cl=$('clear');
+cl.onclick=()=>{if(cl.dataset.s){H.pl=[];resetGame();sv('cq4-h',H);cl.dataset.s='';cl.textContent='Tout effacer';sel=-1;renderChips();renderRes()}else{cl.dataset.s=1;cl.textContent='Sûr ? Touchez encore pour effacer'}};
+
+function renderRes(){
+  const box=$('res');
+  if(H.pl.length<2){cur=null;box.innerHTML='<p class="lead" style="margin-top:40px">Dès que deux joueurs sont ajoutés, le jeu « Qui est qui ? » apparaît ici.</p>';return}
+  const pr=H.pl.map(p=>({n:p.n,r:prof(p.s),code:enc(p.s)})),n=pr.length,G=H.g;
+  const nm=i=>esc(pr[i].n);
+  const order=pr.map((p,i)=>i).sort((x,y)=>pr[x].code<pr[y].code?-1:pr[x].code>pr[y].code?1:x-y);
+  const alpha=pr.map((p,i)=>i).sort((x,y)=>pr[x].n.localeCompare(pr[y].n,'fr')),num=[];
+  alpha.forEach((i,k)=>num[i]=k+1);
+  const card=(i,k,show)=>{const r=pr[i].r,T=TY[r.typ];return `<div class="gc${show?' shown':''}"${show?` style="background:${COL[r.col].c}"`:''}><div class="lt">${LET[k]}</div><p class="poem">${poem(r).map(l=>`<span>${l}</span>`).join('')}</p>${show?`<div class="who"><b>${nm(i)}</b>${T.name}</div>`:''}</div>`};
+  const roster=`<div class="roster">${alpha.map(i=>`<span><b>${num[i]}</b>${nm(i)}</span>`).join('')}</div>`;
+  const go=f=>{f();sv('cq4-h',H);renderRes();box.scrollIntoView()};
+  const key=alpha.map(i=>pr[i].n).join('|');
+  const harvest=k=>{const i=order[k],t=pr[i].n,l=G.h[t]=G.h[t]||[];betsNow(key).forEach(([g,b])=>{if(g!==t&&b[LET[k]]===t&&pr.some(p=>p.n===g)&&!l.includes(g))l.push(g)})};
+  cur=null;
+  if(G.ph==='bet'){
+    box.innerHTML=`<h2 class="step">Qui est qui ?</h2>
+    <p class="lead">Chaque portrait cache l’un d’entre vous. Lisez-les à voix haute, débattez, accusez… Sur votre téléphone, touchez « Jouer à Qui est qui ? » et attribuez chaque lettre à quelqu’un, puis verrouillez.${room?'':` Sans connexion, choisissez <b>${n} joueurs</b> et votre numéro ci-dessous.`}</p>
+    ${roster}<p class="lead" id="lockinfo" style="font-weight:800;color:var(--ink)"></p><div class="guess">${order.map((i,k)=>card(i,k)).join('')}</div>
+    <div class="row" style="margin-top:20px"><button class="btn" id="gStart" style="min-height:64px;font-size:19px">Tout le monde a verrouillé : on révèle !</button><button class="ghost" id="gSkip">Passer le jeu et voir les résultats</button></div>`;
+    $('gStart').onclick=()=>go(()=>{G.ph='rev';G.k=0;G.rev=0;G.h={};G.played=1;order.forEach((i,k)=>harvest(k))});
+    updLive();
+    $('gSkip').onclick=()=>go(()=>{G.ph='end';G.played=0});
+    return;
+  }
+  if(G.ph==='rev'){
+    const k=Math.min(G.k,n-1),i=order[k],hit=G.h[pr[i].n]||[];
+    box.innerHTML=`<h2 class="step">Portrait ${LET[k]}</h2>
+    <p class="lead">Portrait ${k+1} sur ${n}. ${G.rev?'Levez la main si vous aviez trouvé, téléphone à l’appui !':'Dernières accusations… qui avait parié sur qui ?'}</p>
+    <div class="revgrid">${card(i,k,G.rev)}<div class="panel">
+    ${G.rev?`<h3 class="fest" style="font-size:30px">Qui avait trouvé ${nm(i)} ?</h3><div class="hits">${alpha.filter(j=>j!==i).map(j=>`<button class="hb${hit.includes(pr[j].n)?' on':''}" data-h="${j}">${num[j]} · ${nm(j)}</button>`).join('')}</div>
+    <p class="small" style="margin:0">${hit.length} sur ${n-1} ont trouvé.</p>
+    <button class="btn" id="gNext" style="min-height:64px;font-size:19px">${k<n-1?'Portrait suivant':'Voir le classement'}</button>`
+    :`<button class="btn" id="gRev" style="min-height:96px;font-size:24px">Révéler qui c’est</button>`}
+    ${k>0?'<button class="ghost" id="gPrev">← Portrait précédent</button>':''}</div></div>`;
+    if(G.rev){
+      box.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{const g=pr[+b.dataset.h].n,l=G.h[pr[i].n]=G.h[pr[i].n]||[],x=l.indexOf(g);if(x<0)l.push(g);else l.splice(x,1);sv('cq4-h',H);renderRes()});
+      $('gNext').onclick=()=>go(()=>{if(k<n-1){G.k=k+1;G.rev=0}else G.ph='end'});
+    }else $('gRev').onclick=()=>{harvest(k);G.rev=1;sv('cq4-h',H);renderRes()};
+    if(k>0)$('gPrev').onclick=()=>go(()=>{G.k=k-1;G.rev=1});
+    emitState();return;
+  }
+  /* ----- fin du jeu ----- */
+  const list=a=>a.map(nm).join(', ').replace(/, ([^,]*)$/,' et $1');
+  let game='';SC=null;
+  if(G.played){
+    const got=(g,t)=>(G.h[pr[t].n]||[]).includes(pr[g].n);
+    const sc=pr.map((p,g)=>pr.filter((q,t)=>t!==g&&got(g,t)).length),fd=pr.map((p,t)=>pr.filter((q,g)=>g!==t&&got(g,t)).length);
+    const rank=pr.map((p,i)=>i).sort((x,y)=>sc[y]-sc[x]||pr[x].n.localeCompare(pr[y].n,'fr'));
+    const top=sc[rank[0]],champs=rank.filter(i=>sc[i]===top),mxF=Math.max(...fd),mnF=Math.min(...fd);
+    const oF=pr.map((p,i)=>i).filter(i=>fd[i]===mxF),eF=pr.map((p,i)=>i).filter(i=>fd[i]===mnF);
+    const tele=[];for(let x=0;x<n;x++)for(let y=x+1;y<n;y++)if(got(x,y)&&got(y,x))tele.push(nm(x)+' & '+nm(y));
+    let pl=0;SC={};rank.forEach((i,r)=>{if(r===0||sc[i]!==sc[rank[r-1]])pl=r+1;SC[pr[i].n]=[sc[i],pl,n-1]});pl=0;
+    game=`<h2 class="step">Qui connaît le mieux la bande ?</h2>
+    <div class="champ"><div style="font-weight:800">${champs.length>1?'Ex aequo en tête':'Champion de la soirée'}</div><div class="fest">${list(champs)}</div><div style="font-weight:800">${top} portrait${top>1?'s':''} trouvé${top>1?'s':''} sur ${n-1}</div></div>
+    <div class="card lb">${rank.map((i,r)=>{if(r===0||sc[i]!==sc[rank[r-1]])pl=r+1;return `<div class="lbr"><span class="rk">${pl}${pl===1?'er':'e'}</span><span>${nm(i)}</span><div><i style="width:${sc[i]/(n-1)*100}%"></i></div><span>${sc[i]}/${n-1}</span></div>`}).join('')}</div>
+    <div class="hl" style="margin-top:14px">
+      <div class="card"><h3>Le livre ouvert</h3><span class="big">${list(oF)}</span><p>Reconnu${oF.length>1?'s':''} par ${mxF} joueur${mxF>1?'s':''} sur ${n-1}. Aucun secret pour la bande.</p></div>
+      <div class="card"><h3>L’énigme</h3><span class="big">${list(eF)}</span><p>${mnF?'Reconnu'+(eF.length>1?'s':'')+' par seulement '+mnF+' joueur'+(mnF>1?'s':'')+'.':'Personne n’a trouvé !'} Il reste des choses à découvrir.</p></div>
+      <div class="card"><h3>Les télépathes</h3><span class="big" style="font-size:22px">${tele.length?tele.join(', '):'Aucun duo ce soir'}</span><p>${tele.length?'Ils se sont reconnus l’un l’autre.':'Personne ne s’est reconnu mutuellement. À retravailler pour l’an prochain !'}</p></div>
+    </div>`;
+  }
+  game+=`<h2 class="step">Les portraits démasqués</h2><div class="guess">${order.map((i,k)=>card(i,k,1)).join('')}</div>
+  <div class="row" style="margin-top:18px"><button class="ghost" id="gAgain">Rejouer à Qui est qui ?</button></div>`;
+  const A=[];
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const x=pr[i].r,y=pr[j].r;const d=Math.hypot(x.e-y.e,x.t-y.t,.7*(x.n-y.n),.7*(x.j-y.j))/3.45;A.push({i,j,v:Math.round(100*(1-d))})}
+  cur={pr,A};
+  const tot=[0,0,0,0];pr.forEach(p=>p.r.p.forEach((x,k)=>tot[k]+=x));
+  const tp=tot.map(x=>Math.round(x/n)),ordC=[0,1,2,3].sort((x,y)=>tot[y]-tot[x]);
+  const best=A.reduce((x,y)=>y.v>x.v?y:x),worst=A.reduce((x,y)=>y.v<x.v?y:x);
+  const avg=pr.map((p,i)=>{const l=A.filter(e=>e.i===i||e.j===i);return l.reduce((s,e)=>s+e.v,0)/l.length});
+  const bridge=avg.indexOf(Math.max(...avg));
+  const rk=(f,hi)=>{let b=0;pr.forEach((p,i)=>{if(hi?f(p.r)>f(pr[b].r):f(p.r)<f(pr[b].r))b=i});return nm(b)};
+  const calm=rk(r=>Math.abs(r.se-r.e)+Math.abs(r.st-r.t),0),flip=rk(r=>Math.abs(r.se-r.e)+Math.abs(r.st-r.t),1);
+  box.innerHTML=game+`
+  <h2 class="step">La bande sur la roue</h2>
+  <p class="lead">En haut, ceux qui se rechargent avec les autres. En bas, ceux qui se rechargent au calme. À gauche la tête, à droite le cœur. Plus on est loin du centre, plus la couleur est marquée.</p>
+  <div class="fam">${wheel(pr.map(p=>({e:p.r.e,t:p.r.t,label:p.n})),640)}</div>
+
+  <h2 class="step">La palette de la soirée</h2>
+  <p class="lead">Couleur dominante ce soir : <b>${COL[ordC[0]].nom}</b>. La plus rare : <b>${COL[ordC[3]].nom}</b>, ${tp[ordC[3]]<15?COL[ordC[3]].manque:'mais elle reste bien représentée.'}</p>
+  <div class="pal">${COL.map((c,k)=>tp[k]?`<span style="flex:${tp[k]};background:${c.c}">${tp[k]>=8?tp[k]+' %':''}</span>`:'').join('')}</div>
+
+  <h2 class="step">Le casting de la soirée</h2>
+  <p class="lead">Si la bande montait un casse… À lire à voix haute, avec le cocktail de chacun et la résolution qui ne tiendra pas.</p>
+  <div class="cast">${pr.map((p,i)=>{const T=TY[p.r.typ];return `<div class="card" style="--c:${COL[p.r.col].c}"><div class="nm">${nm(i)}</div><div class="small">${T.name}</div><dl><dt>Dans le casse</dt><dd>${T.casse}</dd><dt>Cocktail</dt><dd>${T.cocktail}</dd><dt>Résolution 2027</dt><dd>${T.resolution}</dd></dl></div>`}).join('')}</div>
+
+  <h2 class="step">La constellation</h2>
+  <p class="lead">Plus le trait est épais, plus vous vous ressemblez. Le trait doré relie le duo le plus proche. Touchez un prénom pour voir ses connexions.</p>
+  <div class="cwrap"><svg id="const" role="img" aria-label="Constellation des affinités entre les joueurs"></svg></div>
+  <div id="focus"></div>
+
+  <h2 class="step">Les connexions</h2>
+  <div class="hl">
+    <div class="card"><h3>Âmes sœurs</h3><span class="big">${nm(best.i)} & ${nm(best.j)}</span><p>${best.v} % d’affinité : les deux points les plus proches de la roue.</p></div>
+    <div class="card"><h3>Le grand écart</h3><span class="big">${nm(worst.i)} & ${nm(worst.j)}</span><p>${worst.v} % d’affinité. Tout les oppose, et c’est pour ça qu’ils se complètent.</p></div>
+    ${n>=3?`<div class="card"><h3>Le trait d’union</h3><span class="big">${nm(bridge)}</span><p>Le plus proche de tout le monde, en moyenne ${Math.round(avg[bridge])} % d’affinité.</p></div>`:''}
+    ${n>=3?`<div class="card"><h3>Les records</h3><div class="rec"><span>Le plus fêtard</span><b>${rk(r=>r.e,1)}</b><span>Le plus secret</span><b>${rk(r=>r.e,0)}</b><span>La tête la plus froide</span><b>${rk(r=>r.t,1)}</b><span>Le plus grand cœur</span><b>${rk(r=>r.t,0)}</b><span>Le roi du planning</span><b>${rk(r=>r.j,1)}</b><span>Le roi de l’impro</span><b>${rk(r=>r.j,0)}</b><span>Le plus rêveur</span><b>${rk(r=>r.n,1)}</b><span>Les pieds les plus sur terre</span><b>${rk(r=>r.n,0)}</b><span>Le plus zen sous pression</span><b>${calm}</b><span>Le Dr Jekyll et Mr Hyde</span><b>${flip}</b></div></div>`:''}
+  </div>
+  <p class="small" style="margin-top:28px">Jeu inspiré du modèle des quatre couleurs (d’après les types de Jung). Pour rire, pas pour diagnostiquer.</p>`;
+  const ga=$('gAgain');ga.onclick=()=>{if(ga.dataset.s)go(resetGame);else{ga.dataset.s=1;ga.textContent='Sûr ? Les scores seront effacés. Touchez encore.'}};
+  ro.observe($('const'));
+  drawConst();renderFocus();emitState();
+}
+function drawConst(){
+  const svg=$('const');if(!svg||!cur)return;
+  const {pr,A}=cur,n=pr.length;
+  const W=svg.clientWidth||600,Hh=Math.round(Math.min(Math.max(W*.7,340),640));
+  svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);svg.setAttribute('height',Hh);
+  const fs=W<500?13:17,cx=W/2,cy=Hh/2,R=Math.max(60,Math.min(W/2-fs*5,Hh/2-fs*3)),nr=Math.max(14,Math.min(30,R*.16));
+  const pos=pr.map((p,i)=>{const t=-Math.PI/2+i*2*Math.PI/n;return[cx+R*Math.cos(t),cy+R*Math.sin(t),t]});
+  const vs=A.map(e=>e.v),mx=Math.max(...vs),mn=Math.min(...vs);
+  let s='',lab='';
+  A.forEach(e=>{
+    const on=sel<0||e.i===sel||e.j===sel,t=(e.v-mn)/((mx-mn)||1),top=e.v===mx,[x1,y1]=pos[e.i],[x2,y2]=pos[e.j];
+    s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${top?'#f2c14e':'#f6f0e2'}" stroke-width="${(1.5+t*10).toFixed(1)}" opacity="${on?(.18+t*.72).toFixed(2):.05}" stroke-linecap="round"/>`;
+    if(sel>=0&&on)lab+=`<text x="${(x1+x2)/2}" y="${(y1+y2)/2}" fill="#f2c14e" stroke="#080f1d" stroke-width="5" paint-order="stroke" font-size="${fs}" font-weight="900" text-anchor="middle" dominant-baseline="middle">${e.v} %</text>`;
+  });
+  pr.forEach((p,i)=>{
+    const [x,y,t]=pos[i],c=Math.cos(t),sn=Math.sin(t);
+    const lx=x+(nr+12)*c,ly=y+(nr+12)*sn+(sn>.5?fs*.4:sn<-.5?-fs*.2:0),anc=c>.3?'start':c<-.3?'end':'middle';
+    s+=`<g data-i="${i}" opacity="${sel>=0&&sel!==i?.75:1}"><circle cx="${x}" cy="${y}" r="${nr+10}" fill="transparent"/><circle cx="${x}" cy="${y}" r="${nr}" fill="${COL[p.r.col].c}" stroke="${COL[p.r.sec].c}" stroke-width="6"${sel===i?' style="filter:drop-shadow(0 0 10px #f2c14e)"':''}/><text x="${lx}" y="${ly}" fill="#f6f0e2" font-size="${fs+2}" font-weight="900" text-anchor="${anc}" dominant-baseline="middle">${esc(p.n)}</text></g>`;
+  });
+  svg.innerHTML=s+lab;
+  svg.querySelectorAll('g[data-i]').forEach(g=>g.onclick=()=>{const i=+g.dataset.i;sel=sel===i?-1:i;drawConst();renderFocus()});
+}
+function renderFocus(){
+  const f=$('focus');if(!f||!cur)return;
+  if(sel<0||sel>=cur.pr.length){f.innerHTML='';return}
+  const {pr,A}=cur,l=A.filter(e=>e.i===sel||e.j===sel).map(e=>({o:e.i===sel?e.j:e.i,v:e.v})).sort((x,y)=>y.v-x.v);
+  f.innerHTML=`<div class="card"><h3>Les connexions de ${esc(pr[sel].n)}, ${TY[pr[sel].r.typ].name}</h3><div class="flist">${l.map(x=>`<div class="fl"><span>${esc(pr[x.o].n)}</span><div><b style="width:${x.v}%"></b></div><span>${x.v} %</span></div>`).join('')}</div></div>`;
+}
+function renderT(){drawQR();renderChips();renderRes();updLive()}
+function betsNow(key){
+  if(!room)return[];
+  return room.peers().filter(p=>!p.isMe&&p.presence&&p.presence.app==='cq'&&p.presence.key===key&&p.presence.bets&&typeof p.presence.name==='string').map(p=>[p.presence.name,p.presence.bets]);
+}
+function stateObj(){
+  const roster=H.pl.map(p=>p.n).sort((a,b)=>a.localeCompare(b,'fr'));
+  return{ph:H.g.ph,roster,sc:H.g.ph==='end'?SC:null};
+}
+let lastS='';
+function emitState(force){
+  if(!room||location.hash!=='#tele')return;
+  const s=stateObj(),j=JSON.stringify(s);
+  if(!force&&j===lastS)return;
+  lastS=j;room.emit('state',s).catch(()=>{});
+}
+function updLive(){
+  if(location.hash!=='#tele')return;
+  const c=$('conn'),lv=$('live');
+  if(!room){c.textContent='Connexion directe indisponible : saisie des codes à la main.';lv.innerHTML='';}
+  else{
+    const ps=room.peers().filter(p=>!p.isMe&&p.presence&&p.presence.app==='cq');
+    c.textContent=!room.ok?'Connexion au service de mise en relation…':ps.length?'Connexion directe active : les résultats arrivent tout seuls.':'Connexion directe active. En attente des téléphones…';
+    lv.innerHTML=ps.map(p=>{const q=p.presence,n=typeof q.name==='string'?esc(q.name.slice(0,20)):'Quelqu’un';return `<span class="chip" style="padding:8px 14px">${n} · ${q.code?'prêt ✓':typeof q.name==='string'?'question '+Math.min(+q.q||0,NQ)+'/'+NQ:'arrive…'}</span>`}).join('');
+  }
+  const li=$('lockinfo');
+  if(li&&room){const key=H.pl.map(p=>p.n).sort((a,b)=>a.localeCompare(b,'fr')).join('|'),b=betsNow(key).map(x=>x[0]);li.textContent=b.length?'Paris reçus ('+b.length+'/'+H.pl.length+') : '+b.join(', '):'Aucun pari reçu pour l’instant.'}
+  emitState();
+}
+function syncPlayers(){
+  if(!room||location.hash!=='#tele')return;
+  let changed=false;
+  if(H.g.ph==='bet')room.peers().forEach(p=>{
+    const q=p.presence;if(p.isMe||!q||q.app!=='cq'||typeof q.name!=='string'||typeof q.code!=='string')return;
+    const name=q.name.trim().slice(0,20),s=dec(q.code);if(!name||!s)return;
+    const ex=H.pl.findIndex(x=>x.n.toLowerCase()===name.toLowerCase());
+    if(ex>=0){if(enc(H.pl[ex].s)===enc(s))return;H.pl[ex]={n:H.pl[ex].n,s,auto:1}}
+    else{if(H.pl.length>=16)return;H.pl.push({n:name,s,auto:1})}
+    changed=true;
+  });
+  if(changed){resetGame();sv('cq4-h',H);sel=-1;renderChips();renderRes()}
+  updLive();
+}
+const GID=(new URLSearchParams(location.search).get('g')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
+const HID=g=>'cq-reveillon-2026-'+g;
+function makeRoom(){
+  if(!window.Peer)return null;
+  const tv=location.hash==='#tele',lis={},ps=[],R={ok:false};
+  const fire=j=>{const s=R.peers();ps.forEach(f=>{try{f({peers:s,joined:j?[j]:[],left:[],updated:[]})}catch(e){}})};
+  R.onPeers=f=>{ps.push(f);return()=>{}};
+  R.on=(t,f)=>{(lis[t]=lis[t]||[]).push(f);return()=>{}};
+  if(tv){
+    sv('cq4-h',H);
+    const conns=new Map();
+    R.peers=()=>[...conns.values()].filter(x=>x.p).map(x=>({peer:x.c.peer,isMe:false,kind:'viewer',presence:x.p}));
+    R.presence=async()=>{};
+    R.emit=async(topic,data)=>{conns.forEach(x=>{if(x.c.open)try{x.c.send({t:'e',topic,data})}catch(e){}})};
+    const start=()=>{
+      const peer=new Peer(HID(H.gid),{debug:0});
+      peer.on('open',()=>{R.ok=true;updLive()});
+      peer.on('connection',c=>{
+        const x={c,p:null};
+        c.on('open',()=>{conns.set(c.connectionId,x)});
+        c.on('data',d=>{if(d&&d.t==='p'&&d.p&&typeof d.p==='object'&&!Array.isArray(d.p)){const first=!x.p;x.p=d.p;conns.set(c.connectionId,x);fire(first?{}:null)}});
+        c.on('close',()=>{conns.delete(c.connectionId);fire()});
+        c.on('error',()=>{});
+      });
+      peer.on('disconnected',()=>{R.ok=false;updLive();setTimeout(()=>{try{peer.reconnect()}catch(e){}},2000)});
+      peer.on('error',e=>{if(['unavailable-id','network','server-error','socket-error','socket-closed'].includes(e.type)){R.ok=false;updLive();try{peer.destroy()}catch(_){}setTimeout(start,4000)}});
+    };
+    start();
+  }else{
+    if(!GID)return null;
+    let me={},conn=null,peer=null;
+    R.peers=()=>[];
+    const send=()=>{if(conn&&conn.open)try{conn.send({t:'p',p:me})}catch(e){}};
+    R.presence=async p=>{Object.assign(me,p);for(const k in p)if(p[k]===null)delete me[k];send()};
+    R.emit=async()=>{};
+    const connect=()=>{
+      if(!peer||!peer.open)return;
+      try{if(conn)conn.close()}catch(e){}
+      const c=conn=peer.connect(HID(GID),{reliable:true});
+      c.on('open',()=>{if(c!==conn)return;R.ok=true;send();updSync()});
+      c.on('data',d=>{if(d&&d.t==='e'&&typeof d.topic==='string')(lis[d.topic]||[]).forEach(f=>{try{f({topic:d.topic,data:d.data})}catch(e){}})});
+      c.on('close',()=>{if(c===conn){R.ok=false;updSync()}});
+      c.on('error',()=>{});
+    };
+    const start=()=>{
+      peer=new Peer({debug:0});
+      peer.on('open',connect);
+      peer.on('disconnected',()=>setTimeout(()=>{try{peer.reconnect()}catch(e){}},2000));
+      peer.on('error',e=>{if(['network','server-error','socket-error','socket-closed'].includes(e.type)){R.ok=false;try{peer.destroy()}catch(_){}setTimeout(start,4000)}});
+    };
+    start();
+    setInterval(()=>{if(peer&&peer.open&&(!conn||!conn.open))connect()},5000);
+  }
+  return R;
+}
+let roomInit=false;
+function initRoom(){
+  const h=location.hash;
+  if(roomInit||(h!=='#tele'&&h!=='#jouer'))return;
+  roomInit=true;
+  try{room=makeRoom()}catch(e){room=null}
+  if(!room){updLive();return}
+  room.onPeers(ch=>{if(location.hash==='#tele'){syncPlayers();if(ch.joined.length)emitState(true)}});
+  room.on('state',m=>{
+    if(location.hash!=='#jouer')return;
+    const d=m.data;if(!d||!Array.isArray(d.roster)||!d.roster.every(x=>typeof x==='string'))return;
+    const s={ph:['bet','rev','end'].includes(d.ph)?d.ph:'bet',roster:d.roster.slice(0,16),sc:d.sc&&typeof d.sc==='object'?d.sc:null},j=JSON.stringify(s);
+    if(j===LIVEJ)return;LIVEJ=j;LIVE=s;updSync();
+    if(P.view==='g'&&P.ans.length>=NQ&&!P.manual)renderGA();
+  });
+  setInterval(()=>emitState(true),4000);
+  pushP();
+}
+
+function route(){
+  const h=location.hash.slice(1);
+  $('home').hidden=h==='jouer'||h==='tele';$('play').hidden=h!=='jouer';$('tv').hidden=h!=='tele';
+  initRoom();
+  if(h==='jouer'){renderP();pushP()}if(h==='tele')renderT();scrollTo(0,0);
+}
+$('goTv').onclick=()=>location.hash='tele';
+$('goPlay').onclick=()=>location.hash='jouer';
+addEventListener('hashchange',route);
+route();
+}
+</script>
+</body>
+</html>
