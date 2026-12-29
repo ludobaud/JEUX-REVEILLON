@@ -225,7 +225,7 @@ input{width:100%;min-height:50px;font-size:17px;padding:10px 14px;border-radius:
 </section>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
 {
 /* Couleurs : 0 rouge (extérieur + tête), 1 jaune (extérieur + cœur), 2 vert (intérieur + cœur), 3 bleu (intérieur + tête) */
@@ -905,7 +905,7 @@ function updLive(){
   if(!room){c.textContent='Connexion directe indisponible : saisie des codes à la main.';lv.innerHTML='';}
   else{
     const ps=room.peers().filter(p=>!p.isMe&&p.presence&&p.presence.app==='cq');
-    c.textContent=!room.ok?'Connexion au service de mise en relation…':ps.length?'Connexion directe active : les résultats arrivent tout seuls.':'Connexion directe active. En attente des téléphones…';
+    c.textContent=!room.ok?'Connexion au relais Internet…':ps.length?'Connexion directe active : les résultats arrivent tout seuls.':'Connexion directe active. En attente des téléphones…';
     lv.innerHTML=ps.map(p=>{const q=p.presence,n=typeof q.name==='string'?esc(q.name.slice(0,20)):'Quelqu’un';return `<span class="chip" style="padding:8px 14px">${n} · ${q.code?'prêt ✓':typeof q.name==='string'?'question '+Math.min(+q.q||0,NQ)+'/'+NQ:'arrive…'}</span>`}).join('');
   }
   const li=$('lockinfo');
@@ -929,68 +929,57 @@ function syncPlayers(){
 }
 let GID=(new URLSearchParams(location.search).get('g')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
 if(GID)sv('cq4-gid',GID);else GID=String(ld('cq4-gid','')||'').replace(/[^A-Z0-9]/g,'');
+const BROKERS=window.CQ_BROKERS||['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'];
+const TOP=g=>'cq-reveillon-2026/'+g;
 function updBadge(){
   let b=$('badge');
   if(location.hash!=='#jouer'){if(b)b.hidden=true;return}
   if(!b){b=document.createElement('div');b.id='badge';b.style.cssText='position:fixed;top:10px;right:10px;z-index:9;padding:6px 12px;border-radius:999px;font:800 13px Nunito,sans-serif;box-shadow:0 2px 8px #0006';document.body.appendChild(b)}
   b.hidden=false;
-  const st=!GID?['Pas relié à la télé','#5b6478']:room&&room.ok?['✓ Relié à la télé · '+GID,'#2bb673']:room&&room.err==='host'?['Télé introuvable : vérifie le code '+GID,'#e5383b']:['Connexion à la télé…','#f2c14e'];
+  const st=!GID?['Pas relié à la télé','#5b6478']:room&&room.ok?['✓ Relié à la télé · '+GID,'#2bb673']:room&&room.err==='host'?['Télé introuvable : vérifie le code '+GID,'#e5383b']:room&&room.err==='net'?['Pas d’accès Internet','#e5383b']:['Connexion à la télé…','#f2c14e'];
   b.textContent=st[0];b.style.background=st[1];b.style.color='#0c1426';
 }
 function joinCard(){return GID?'':`<div class="card"><h3>Relier ton téléphone à la télé</h3><p class="small" style="margin:0 0 10px">Scanne le QR code de la télé, ou tape le code de la partie affiché sous le QR code.</p><div class="row" style="display:flex;gap:10px;flex-wrap:wrap"><input id="gcode" maxlength="8" placeholder="Code, ex. KXPLMB" style="flex:1 1 160px;text-transform:uppercase" autocomplete="off"><button class="btn" id="gjoin" style="flex:1 1 120px">Rejoindre</button></div></div>`}
 function bindJoin(){const b=$('gjoin');if(!b)return;b.onclick=()=>{const c=$('gcode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length<4)return;sv('cq4-gid',c);location.href=location.pathname+'?g='+c+'#jouer'}}
-const HID=g=>'cq-reveillon-2026-'+g;
 function makeRoom(){
-  if(!window.Peer)return null;
-  const tv=location.hash==='#tele',lis={},ps=[],R={ok:false};
+  if(!window.mqtt)return null;
+  const tv=location.hash==='#tele',lis={},ps=[],R={ok:false,err:null};
+  const g=tv?H.gid:GID;if(!g)return null;
+  if(tv){sv('cq4-h',H);sv('cq4-gid',H.gid)}
+  const base=TOP(g),me=(tv?'tv':'p')+TAB+Math.random().toString(36).slice(2,6);
+  const peers=new Map();let lastState=0,started=Date.now();
   const fire=j=>{const s=R.peers();ps.forEach(f=>{try{f({peers:s,joined:j?[j]:[],left:[],updated:[]})}catch(e){}})};
   R.onPeers=f=>{ps.push(f);return()=>{}};
   R.on=(t,f)=>{(lis[t]=lis[t]||[]).push(f);return()=>{}};
-  if(tv){
-    sv('cq4-h',H);sv('cq4-gid',H.gid);
-    const conns=new Map();
-    R.peers=()=>[...conns.values()].filter(x=>x.p).map(x=>({peer:x.c.peer,isMe:false,kind:'viewer',presence:x.p}));
-    R.presence=async()=>{};
-    R.emit=async(topic,data)=>{conns.forEach(x=>{if(x.c.open)try{x.c.send({t:'e',topic,data})}catch(e){}})};
-    const start=()=>{
-      const peer=new Peer(HID(H.gid),{debug:0});
-      peer.on('open',()=>{R.ok=true;updLive()});
-      peer.on('connection',c=>{
-        const x={c,p:null};
-        c.on('open',()=>{conns.set(c.connectionId,x)});
-        c.on('data',d=>{if(d&&d.t==='p'&&d.p&&typeof d.p==='object'&&!Array.isArray(d.p)){const first=!x.p;x.p=d.p;conns.set(c.connectionId,x);fire(first?{}:null)}});
-        c.on('close',()=>{conns.delete(c.connectionId);fire()});
-        c.on('error',()=>{});
-      });
-      peer.on('disconnected',()=>{R.ok=false;updLive();setTimeout(()=>{try{peer.reconnect()}catch(e){}},2000)});
-      peer.on('error',e=>{if(['unavailable-id','network','server-error','socket-error','socket-closed'].includes(e.type)){R.ok=false;updLive();try{peer.destroy()}catch(_){}setTimeout(start,4000)}});
-    };
-    start();
-  }else{
-    if(!GID)return null;
-    let me={},conn=null,peer=null;
-    R.peers=()=>[];
-    const send=()=>{if(conn&&conn.open)try{conn.send({t:'p',p:me})}catch(e){}};
-    R.presence=async p=>{Object.assign(me,p);for(const k in p)if(p[k]===null)delete me[k];send()};
-    R.emit=async()=>{};
-    const connect=()=>{
-      if(!peer||!peer.open)return;
-      try{if(conn)conn.close()}catch(e){}
-      const c=conn=peer.connect(HID(GID),{reliable:true});
-      c.on('open',()=>{if(c!==conn)return;R.ok=true;R.err=null;send();updSync();updBadge()});
-      c.on('data',d=>{if(d&&d.t==='e'&&typeof d.topic==='string')(lis[d.topic]||[]).forEach(f=>{try{f({topic:d.topic,data:d.data})}catch(e){}})});
-      c.on('close',()=>{if(c===conn){R.ok=false;updSync();updBadge()}});
-      c.on('error',()=>{});
-    };
-    const start=()=>{
-      peer=new Peer({debug:0});
-      peer.on('open',connect);
-      peer.on('disconnected',()=>setTimeout(()=>{try{peer.reconnect()}catch(e){}},2000));
-      peer.on('error',e=>{if(e.type==='peer-unavailable'){R.err='host';updBadge();return}if(['network','server-error','socket-error','socket-closed'].includes(e.type)){R.ok=false;updBadge();try{peer.destroy()}catch(_){}setTimeout(start,4000)}});
-    };
-    start();
-    setInterval(()=>{if(peer&&peer.open&&(!conn||!conn.open))connect()},5000);
+  R.peers=()=>[...peers.entries()].map(([k,v])=>({peer:k,isMe:false,kind:'viewer',presence:v.p}));
+  const conns=BROKERS.map(u=>{
+    let c;try{c=mqtt.connect(u,{clientId:me+'_'+Math.random().toString(36).slice(2,6),clean:true,connectTimeout:8000,reconnectPeriod:3000,keepalive:30,
+      will:tv?undefined:{topic:base+'/p/'+me,payload:'',qos:0,retain:false}})}catch(e){return null}
+    c.on('connect',()=>{c.subscribe(tv?base+'/p/+':base+'/e/+');if(!tv)sendP();upd()});
+    c.on('close',upd);c.on('error',()=>{});
+    c.on('message',(topic,pl)=>{
+      let d=null;const s=pl&&pl.length?pl.toString():'';if(s){try{d=JSON.parse(s)}catch(e){return}}
+      if(tv){const id=topic.split('/').pop();if(id===me)return;
+        if(!d){if(peers.delete(id))fire();return}
+        if(typeof d!=='object'||Array.isArray(d))return;
+        const first=!peers.has(id),old=peers.get(id);peers.set(id,{p:d,last:Date.now()});
+        if(first||JSON.stringify(old.p)!==s)fire(first?{}:null);else peers.get(id).last=Date.now();
+      }else{const t=topic.split('/').pop();if(t==='state')lastState=Date.now();(lis[t]||[]).forEach(f=>{try{f({topic:t,data:d})}catch(e){}});upd()}
+    });
+    return c;
+  }).filter(Boolean);
+  const anyUp=()=>conns.some(c=>c.connected);
+  function upd(){
+    const up=anyUp();
+    if(tv){R.ok=up;R.err=up?null:'net';updLive()}
+    else{R.ok=up&&Date.now()-lastState<15000;R.err=!up?(Date.now()-started>12000?'net':null):(!R.ok&&Date.now()-started>9000?'host':null);updBadge();updSync()}
   }
+  let mine={};
+  function sendP(){if(tv)return;const s=JSON.stringify(mine);conns.forEach(c=>{if(c.connected)c.publish(base+'/p/'+me,s,{qos:0})})}
+  R.presence=async p=>{Object.assign(mine,p);for(const k in p)if(p[k]===null)delete mine[k];sendP()};
+  R.emit=async(topic,data)=>{if(!tv)return;const s=JSON.stringify(data);conns.forEach(c=>{if(c.connected)c.publish(base+'/e/'+topic,s,{qos:0,retain:topic==='state'})})};
+  setInterval(()=>{if(tv){const now=Date.now();let ch=false;peers.forEach((v,k)=>{if(now-v.last>30000){peers.delete(k);ch=true}});if(ch)fire()}else sendP();upd()},6000);
+  addEventListener('pagehide',()=>{if(!tv)conns.forEach(c=>{try{if(c.connected)c.publish(base+'/p/'+me,'',{qos:0})}catch(e){}})});
   return R;
 }
 let roomInit=false;
