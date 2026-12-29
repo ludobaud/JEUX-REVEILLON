@@ -89,6 +89,15 @@ input{width:100%;min-height:50px;font-size:17px;padding:10px 14px;border-radius:
 .fun{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
 .fun div{background:#0a1120;border-radius:14px;padding:12px 14px}
 .fun b{display:block;color:var(--gold);font-size:14px}
+.bars>b{font-size:15px}
+.qopts{display:grid;gap:10px}
+.qopts button{display:flex;gap:12px;align-items:center;text-align:left;background:var(--pan);color:var(--ink);border:3px solid var(--c);min-height:62px;font-size:18px}
+.qopts button span{flex:none;width:34px;height:34px;border-radius:50%;background:var(--c);color:#111;display:grid;place-items:center;font-weight:900}
+.qopts button.on{background:var(--c);color:#111}
+.qopts button.on span{background:#fff}
+.qopts button.ok{outline:4px solid #fff;outline-offset:2px}
+.qopts button:disabled{opacity:.5}
+.qopts button.on:disabled,.qopts button.ok:disabled{opacity:1}
 .nums{display:flex;flex-wrap:wrap;gap:8px}
 .nums button{min-width:50px;background:#0a1120;color:var(--ink);border:2px solid var(--line);padding:6px 12px;font-size:18px}
 .nums button.on{background:var(--gold);color:#1b1407;border-color:var(--gold)}
@@ -170,13 +179,23 @@ input{width:100%;min-height:50px;font-size:17px;padding:10px 14px;border-radius:
 .cast dl{margin:10px 0 0;display:grid;gap:6px}
 .cast dt{font-size:14px;color:var(--gold);font-weight:800}
 .cast dd{margin:0}
+.rounds{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-bottom:14px}
+.rounds .card{display:flex;flex-direction:column}
+.rounds .card p:first-of-type{flex:1}
+.qbig{font:900 clamp(28px,3.6vw,48px)/1.15 Nunito,sans-serif;margin:6px 0 18px}
+.tvopts{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.tvo{display:flex;gap:16px;align-items:center;background:var(--c);color:#111;border-radius:18px;padding:16px 18px;font-size:clamp(20px,2vw,26px);transition:opacity .3s}
+.tvo .ltr{flex:none;width:48px;height:48px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:900}
+.tvo .small{color:#111;font-size:16px;font-weight:700}
+.tvo.dim{opacity:.35}
+.tvo.win{outline:5px solid #fff;outline-offset:3px}
 </style>
 <header>
   <h1>Le quiz des couleurs du réveillon</h1>
   <p>Scannez, répondez tous en même temps : vos résultats arrivent tout seuls ici. Gardez-les secrets, la suite, c'est « Qui est qui ? ».</p>
 </header>
 <div class="wrap">
-  <div class="top">
+  <div class="top" id="topbox">
     <div class="qrbox">
       <div class="big">Scannez pour jouer</div>
       <div id="qr"></div>
@@ -200,6 +219,7 @@ input{width:100%;min-height:50px;font-size:17px;padding:10px 14px;border-radius:
       </div>
     </div>
   </div>
+  <div id="bonus"></div>
   <div id="res"></div>
 </div>
 </section>
@@ -282,6 +302,94 @@ const TY=[
   soiree:'Tu as préparé la liste des courses, le plan de table et une rallonge de secours.',cocktail:'Un Old Fashioned, dosé au millilitre.',animal:'La fourmi, organisée et infatigable.',casse:'Celui qui a chronométré les rondes des gardes.',resolution:'Un tableau de suivi pour tes douze résolutions. Avec graphiques.',karaoke:'Une chanson techniquement difficile, réussie note pour note.'}
 ];
 const OPP=[5,4,6,7,1,0,2,3];
+/* Contenu par couleur : listes détaillées, mélangées selon la couleur dominante et la seconde */
+const CX=[
+ {forces:['Tu décides vite, même avec peu d’informations','Tu vas droit au but','Tu fais avancer les projets','Tu assumes la responsabilité de tes choix','Tu gardes le cap sous pression','Tu oses dire ce que les autres n’osent pas','Tu fixes des objectifs ambitieux','Tu passes vite des paroles aux actes'],
+  faibles:['Tu peux bousculer les autres pour aller plus vite','Tu écoutes la fin des phrases… parfois','Tu supportes mal la lenteur et l’hésitation','Tu peux paraître autoritaire','Tu as du mal à déléguer sans tout contrôler','Tu oublies de fêter les réussites avant de passer à la suite','Tu prends les désaccords pour des matchs à gagner','Tu décides parfois trop vite'],
+  valeur:['Donne l’impulsion de départ','Tranche quand le groupe hésite','Fixe des objectifs clairs','Fait respecter les délais','Ose prendre des risques','Garde le groupe concentré sur le résultat','Débloque les situations enlisées','Défend la bande face à l’extérieur'],
+  faire:['Aller droit au but','Arriver avec une proposition concrète','Parler résultats et objectifs','Respecter son temps','Lui laisser une part de décision','Accepter un débat franc','Tenir ses engagements','Lui lancer un défi'],
+  eviter:['Tourner autour du pot','Hésiter ou changer d’avis sans raison','Le noyer sous les détails','Lui imposer une décision sans discussion','Prendre ses remarques directes pour une attaque','Les plaintes sans solution','Lui faire perdre du temps','Les promesses floues'],
+  progres:['Écouter jusqu’au bout avant de répondre','Demander l’avis des plus discrets','Ralentir quand l’enjeu est humain','Féliciter avant de corriger','Déléguer vraiment, sans reprendre la main','Accepter de ne pas gagner tous les débats'],
+  rel:'Avec les autres, tu es franc, direct et entraînant : on sait toujours où on en est avec toi. Tu respectes ceux qui te tiennent tête, et tu oublies parfois que tout le monde ne va pas à ta vitesse.',
+  touche:'ton côté rouge te donne l’énergie d’agir et le courage de trancher.',
+  oppFaire:['Être bref et direct','Parler objectifs et résultats','Proposer des solutions, pas des problèmes','Suivre son rythme','Lui laisser choisir'],
+  oppEviter:['Les longues introductions','Les hésitations','Les détails inutiles','La susceptibilité','Les décisions imposées']},
+ {forces:['Tu donnes de l’énergie au groupe','Tu as des idées à revendre','Tu sais convaincre et embarquer','Tu te fais des amis partout','Tu rends les moments plus drôles','Tu t’adaptes vite aux imprévus','Tu vois le bon côté des choses','Tu mets les autres en valeur'],
+  faibles:['Tu commences plus que tu ne finis','Les détails et la routine t’ennuient','Tu peux parler plus qu’écouter','Tu promets parfois trop vite','Ton enthousiasme peut sembler léger','Tu t’éparpilles','Tu supportes mal d’être ignoré','Tu évites les sujets qui fâchent pour garder l’ambiance'],
+  valeur:['Apporte l’enthousiasme','Lance les idées nouvelles','Crée la bonne humeur','Rapproche les gens','Remotive quand l’énergie baisse','Fait connaître le groupe autour de lui','Transforme une contrainte en jeu','Trouve des solutions originales'],
+  faire:['Montrer de l’enthousiasme','Lui laisser la parole','Parler des idées avant les détails','Le complimenter sincèrement','Garder une ambiance légère','Lui proposer du nouveau','Lui confirmer par écrit les points importants','Reconnaître ses idées devant les autres'],
+  eviter:['La froideur et la distance','Les longues listes de détails','La routine sans surprise','Lui couper son élan','Les critiques en public','Les règles sans explication','Ignorer ses idées','Le silence pesant'],
+  progres:['Finir un projet avant d’en lancer un autre','Écouter autant que parler','Noter ce que tu promets','Voir les détails comme une partie du plaisir','Dire les désaccords sans détour','Garder du temps pour toi'],
+  rel:'Tu vas spontanément vers les autres, tu crées du lien en quelques minutes et tu adores rassembler. Tu as besoin d’échanges et de reconnaissance : la solitude prolongée t’éteint.',
+  touche:'ton côté jaune t’apporte de la chaleur, de l’humour et de la spontanéité.',
+  oppFaire:['Être chaleureux','Lui laisser exprimer ses idées','Garder un rythme vif','Montrer de l’intérêt pour lui','Utiliser l’humour'],
+  oppEviter:['La froideur','Les détails à n’en plus finir','Un cadre trop rigide','Les critiques sèches','L’indifférence']},
+ {forces:['Tu écoutes vraiment','Tu es d’une grande fidélité','Tu apaises les tensions','Tu es patient et constant','Tu remarques qui ne va pas bien','Tu soutiens sans juger','Tu tiens parole','Tu crées un climat de confiance'],
+  faibles:['Tu dis oui en pensant non','Tu évites le conflit, quitte à ruminer','Tu as du mal à te mettre en avant','Les changements brusques te déstabilisent','Tu prends les critiques à cœur','Tu as du mal à décider vite','Tu gardes tes besoins pour toi','Tu peux résister en silence'],
+  valeur:['Fait que chacun trouve sa place','Désamorce les conflits','Assure la continuité','Écoute ceux qu’on n’entend pas','Entretient les liens dans la durée','Apporte du calme','Fait vivre les traditions','Est toujours là quand il faut'],
+  faire:['Prendre le temps','Lui demander son avis, et attendre la réponse','Le prévenir à l’avance des changements','Expliquer le pourquoi','Être sincère','Le remercier pour ce qu’il fait','Lui parler en tête-à-tête','Rester doux, même pour dire non'],
+  eviter:['Le brusquer','Le mettre sous pression devant les autres','Les changements de dernière minute','La froideur ou l’ironie','Décider sans le consulter','Les conflits ouverts','Lui couper la parole','Abuser de sa gentillesse'],
+  progres:['Dire « non » quand c’est non','Exprimer un désaccord tant qu’il est petit','Parler de tes envies','Accepter qu’un changement puisse être bon','Prendre une décision sans attendre l’accord de tous','Te mettre en avant de temps en temps'],
+  rel:'Tu préfères quelques relations profondes à beaucoup de connaissances. Tu donnes beaucoup, sans bruit, et tu attends en retour de la sincérité et de la fidélité.',
+  touche:'ton côté vert te rend attentif aux autres et fidèle en amitié.',
+  oppFaire:['Prendre le temps','Être chaleureux et sincère','Le prévenir des changements','Lui demander son avis','Le rassurer'],
+  oppEviter:['La brusquerie','La pression','Les décisions imposées','L’ironie','Les conflits en public']},
+ {forces:['Tu analyses avant d’agir','Ton travail est précis et soigné','Tu repères les erreurs que personne ne voit','Tu restes objectif','Tu prépares tout à l’avance','Tu tiens à la qualité','Tu as un vrai sens de l’organisation','Tu t’appuies sur des faits'],
+  faibles:['Tu peux te perdre dans les détails','Le perfectionnisme te ralentit','Tu peux paraître distant ou froid','Tu as du mal à décider sans toutes les infos','Tu vois les erreurs des autres plus que les tiennes','Tu gardes tes idées pour toi','L’improvisation te met mal à l’aise','Tu peux être très critique'],
+  valeur:['Garantit la qualité','Repère les risques à l’avance','Apporte des faits dans les débats','Structure et organise','Évite les décisions hasardeuses','Est souvent l’expert','Améliore les méthodes','Garde la tête froide'],
+  faire:['Bien préparer ses idées','Être précis et factuel','Respecter les horaires','Lui laisser le temps de réfléchir','Traiter un sujet à la fois','Donner les informations par écrit','Être clair sur les attentes et les délais','Reconnaître la qualité de son travail'],
+  eviter:['L’à-peu-près','Les digressions','L’émotion à la place des arguments','Les décisions prises à la va-vite','Le retard','Les questions personnelles devant tout le monde','Les sous-entendus','Les changements non justifiés'],
+  progres:['Partager une idée avant qu’elle soit parfaite','Te fixer un délai et t’y tenir','Dire ce que tu ressens, pas seulement ce que tu penses','Accepter l’à-peu-près quand l’enjeu est petit','Engager la conversation avec des inconnus','Féliciter plus souvent'],
+  rel:'Tu es réservé au premier abord et tu choisis tes proches avec soin. Tu préfères les conversations utiles aux bavardages, et tu montres ton attachement par des actes plutôt que par des mots.',
+  touche:'ton côté bleu t’apporte de la rigueur, de la réflexion et le goût du travail bien fait.',
+  oppFaire:['Être précis','Donner des faits','Respecter les délais','Lui laisser le temps de réfléchir','Écrire les points importants'],
+  oppEviter:['L’improvisation','Les émotions à la place des arguments','Le bruit','Le retard','Le flou']}
+];
+const OPC=[2,3,0,1];
+const hs=s=>{let x=2166136261;for(const ch of s){x^=ch.charCodeAt(0);x=Math.imul(x,16777619)>>>0}return x};
+const perm=(key,n)=>Array.from({length:n},(_,i)=>i).sort((a,b)=>hs(key+'|'+a)-hs(key+'|'+b));
+const uniq=(a,n)=>[...new Set(a)].slice(0,n);
+const s6=(e,t)=>[3+1.5*e+1.5*t,3+1.5*e-1.5*t,3-1.5*e-1.5*t,3-1.5*e+1.5*t].map(v=>Math.max(0,Math.min(6,v)));
+const f1=v=>v.toFixed(1).replace('.',',');
+const posw=(e,t)=>{const a=(Math.atan2(-t,e)*180/Math.PI+360)%360,r=Math.min(1,Math.hypot(e,t)/Math.SQRT2);return{n:1+Math.floor(a/360*64)%64,st:r>.62?'concentré':r>.3?'classique':'accommodant'}};
+
+/* Manches bonus */
+const ROUNDS=[
+ {title:'Récré des années 80',type:'quiz',lead:'Vous aviez 8 ans, un cartable trop lourd et le mercredi libre. Qu’en reste-t-il ?',qs:[
+  ['Un mercredi matin de 1988, sur TF1, on regarde…',['Le Club Dorothée','Récré A2','Téléchat','L’Île aux enfants'],0,'Le Club Dorothée démarre sur TF1 en septembre 1987, après le départ de Dorothée de Récré A2.'],
+  ['Goldorak débarque à la télé française en…',['1978','1983','1974','1990'],0,'Diffusé dans Récré A2 dès l’été 1978 : un carton immédiat dans les cours de récré.'],
+  ['Dans Les Mystérieuses Cités d’or, le héros s’appelle…',['Esteban','Tao','Mendoza','Pedro'],0,'Esteban, Zia et Tao partent à la recherche des cités d’or, à la télé française à partir de 1983.'],
+  ['Le vrai prénom de Dorothée :',['Frédérique','Dorothée','Sylvie','Marie-France'],0,'Frédérique Hoschedé de son vrai nom.'],
+  ['Le Walkman de Sony sort en…',['1979','1985','1972','1991'],0,'Et pour rembobiner une cassette sans user les piles, on prenait… un crayon.'],
+  ['Pour trouver le numéro de quelqu’un sur le Minitel, on tapait le…',['3611','3615','118 218','22 à Asnières'],0,'Le 3611 était l’annuaire. Le 3615 menait aux services… et à des factures parfois salées.'],
+  ['En 1985, combien de chaînes gratuites sur la télé nationale ?',['3','5','6','1'],0,'TF1, Antenne 2 et FR3. La Cinq et TV6 arrivent en 1986, Canal+ (payante) en 1984.'],
+  ['Euro Disney ouvre ses portes près de Paris en…',['1992','1986','1995','1989'],0,'Le 12 avril 1992 : vous aviez entre 11 et 16 ans.']]},
+ {title:'Hier contre aujourd’hui',type:'quiz',lead:'De la télécarte au smartphone : qui se souvient du monde d’avant ?',qs:[
+  ['Pour appeler un copain depuis la rue en 1990, il te fallait…',['Une télécarte','Un QR code','Un forfait 4G','Des tickets de métro'],0,'Les cabines à télécarte ont presque toutes disparu. Il fallait aussi connaître le numéro par cœur.'],
+  ['1 euro, ça fait combien de francs ?',['6,55957','6,25','7,10','5,95'],0,'Taux fixé pour le passage à l’euro, en pièces et billets le 1er janvier 2002.'],
+  ['Les numéros de téléphone français passent à 10 chiffres en…',['1996','1985','2002','1990'],0,'Le 18 octobre 1996. Avant, il fallait savoir si on appelait Paris ou la province.'],
+  ['Le premier SMS de l’histoire est envoyé en…',['1992','1985','1999','2001'],0,'Il disait « Merry Christmas ».'],
+  ['La Game Boy arrive en Europe en…',['1990','1985','1995','1988'],0,'Avec Tetris, quatre piles et un écran vert.'],
+  ['Le Tamagotchi débarque en France en…',['1997','1989','2003','1993'],0,'Combien en avez-vous laissé mourir pendant les cours ?'],
+  ['Google est fondé en…',['1998','1993','2001','1995'],0,'Avant, pour un exposé : le CDI, l’encyclopédie et beaucoup de colle.'],
+  ['Le premier iPhone est présenté en…',['2007','2003','2010','1999'],0,'Vous aviez entre 26 et 31 ans… et sans doute encore un Nokia dans la poche.'],
+  ['Le Minitel s’éteint définitivement en…',['2012','1999','2005','2018'],0,'Le 30 juin 2012, après 30 ans de bons et loyaux services.']]},
+ {title:'Et demain ?',type:'maj',lead:'Pas de bonne réponse : on marque un point si on pense comme la majorité de la bande.',qs:[
+  ['En 2050, ce qui aura disparu en premier :',['L’argent liquide','Le permis de conduire','Les clés de maison','La télé']],
+  ['Dans 20 ans, la bande fêtera le réveillon…',['Dans la même maison, comme toujours','En hologramme, chacun chez soi','Sur une croisière','Sur Mars']],
+  ['L’objet de notre enfance qui reviendra à la mode :',['Le walkman','Le Minitel','Le Tamagotchi','Les pin’s']],
+  ['En 2040, ton assistant IA fera surtout…',['Tes courses','Ta déclaration d’impôts','Tes excuses à ta place','La conversation au repas de famille']],
+  ['À 80 ans, la bande sera plutôt…',['En colocation','Au club de pétanque connecté','Encore en train de danser sur les années 80','En train d’expliquer le Minitel aux petits-enfants']],
+  ['Quand les voitures voleront, notre premier réflexe :',['Rater le créneau','Faire un road trip','Rester bien au sol','Râler dans les bouchons du ciel']]]},
+ {title:'Qui de la bande… ?',type:'vote',lead:'Votez pour un ami (ou pour vous). Pas de points, que des titres.',qs:[
+  'Qui avait sûrement la coupe mulet en 1990 ?',
+  'Qui a laissé mourir le plus de Tamagotchis ?',
+  'Qui connaît encore par cœur le générique de Goldorak ?',
+  'Qui a encore un walkman au fond d’un tiroir ?',
+  'Qui achètera la première voiture volante de la bande ?',
+  'Qui sera encore sur la piste de danse à 80 ans ?']}
+];
+
 /* [question, réponse « + », réponse « − », axe]. E : vers les autres / vers soi. T : tête / cœur. N : idées / concret. J : planifié / improvisé. sE, sT : les mêmes axes sous pression */
 const Q=[
  ['Tu gagnes au loto. Pour fêter ça :','Tu privatises un bar pour toute la bande','Tu disparais trois mois dans un chalet sans réseau','E'],
@@ -375,13 +483,17 @@ function wheel(pts,S){
 }
 
 /* ---------- Joueur ---------- */
-let P=ld('cq4-p',{name:'',ans:[]});
+const PKEY='cq4-p';
+const TAB=(()=>{try{let t=sessionStorage.getItem('cq-tab');if(!t){t=Math.random().toString(36).slice(2,9);sessionStorage.setItem('cq-tab',t)}return t}catch(e){return 'x'}})();
+const plist=()=>ld(PKEY+'-list',{});
+let P=ld(PKEY+'-'+TAB,null)||{name:'',ans:[]};
 let room=null,LIVE=null,LIVEJ='',SC=null;
-const saveP=()=>{sv('cq4-p',P);pushP()};
+const saveP=()=>{sv(PKEY+'-'+TAB,P);const l=plist();if(P.started&&P.name)l[TAB]={name:P.name,n:P.ans.length,t:Date.now()};else delete l[TAB];sv(PKEY+'-list',l);pushP()};
 function pushP(){
   if(!room||location.hash!=='#jouer')return;
   const done=P.started&&P.ans.length>=NQ,ga=P.ga;
-  room.presence({app:'cq',name:P.started?P.name:null,q:P.started?P.ans.length:0,code:done?enc(sums(P.ans)):null,key:ga?ga.key:null,bets:ga&&ga.lock?ga.b:null}).catch(()=>{});
+  const z=LIVE&&LIVE.qz,qk=z?z.r+'-'+z.q:null,qa=qk&&P.qa&&P.qa[qk]!==undefined?P.qa[qk]:null;
+  room.presence({app:'cq',name:P.started?P.name:null,q:P.started?P.ans.length:0,code:done?enc(sums(P.ans)):null,key:ga?ga.key:null,bets:ga&&ga.lock?ga.b:null,qk,qa}).catch(()=>{});
 }
 function updSync(){
   const el=$('sync');if(!el)return;
@@ -390,13 +502,17 @@ function updSync(){
 const H1=t=>`<h1 class="fest" style="font-size:clamp(40px,11vw,58px);color:var(--gold)">${t}</h1>`;
 function renderP(){
   const w=$('pw');
+  if(LIVE&&LIVE.qz&&P.started&&!(P.ans.length>0&&P.ans.length<NQ)){renderQ();return}
   if(P.view==='g'&&P.ans.length>=NQ){renderG();return}
   if(!P.started){
+    const others=Object.entries(plist()).filter(([k,v])=>k!==TAB&&v&&typeof v.name==='string').sort((a,b)=>b[1].t-a[1].t).slice(0,6);
     w.innerHTML=`${H1('Quelle couleur de réveillon es-tu ?')}
     <p style="margin:0">36 duels. Pour chacun, dis si c’est <b>carrément</b> toi ou <b>plutôt</b> toi. Il n’y a pas de bonne réponse, et inutile d’essayer de deviner où ça mène : chaque question compte pour un petit bout de ta personnalité.</p>
     <p class="small" style="margin:0">Environ 6 minutes. Tout le monde joue en même temps. Garde ton résultat secret jusqu’au jeu « Qui est qui ? ».</p>
     <form id="pf" style="display:grid;gap:12px"><label style="display:grid;gap:6px;font-weight:800">Ton prénom<input id="pname" maxlength="20" autocomplete="off"></label><button class="btn">C’est parti</button></form>
-    <p class="err" id="pferr"></p>`;
+    <p class="err" id="pferr"></p>
+    ${others.length?`<div class="card"><h3>Reprendre une partie commencée ici</h3><div class="nums">${others.map(([k,v])=>`<button data-res="${esc(k)}">${esc(v.name)} · ${v.n>=NQ?'terminé':v.n+'/'+NQ}</button>`).join('')}</div></div>`:''}`;
+    w.querySelectorAll('[data-res]').forEach(b=>b.onclick=()=>{const o=ld(PKEY+'-'+b.dataset.res,null);if(o){P=o;saveP();renderP();scrollTo(0,0)}});
     $('pname').value=P.name||'';
     $('pf').onsubmit=e=>{e.preventDefault();const n=$('pname').value.trim();if(!n){$('pferr').textContent='Il manque ton prénom.';return}P={name:n,ans:[],started:1};saveP();renderP()};
     return;
@@ -412,22 +528,30 @@ function renderP(){
     if(i)$('back').onclick=()=>{P.ans.pop();saveP();renderP()};
     return;
   }
-  const r=prof(sums(P.ans)),T=TY[r.typ],M=COL[r.col],F=facets(r),O=TY[OPP[r.typ]];
+  const r=prof(sums(P.ans)),T=TY[r.typ],M=COL[r.col],F=facets(r),O=TY[OPP[r.typ]],C=CX[r.col],C2=CX[r.sec],CO=CX[OPC[r.col]];
   const dj=r.j>.25?' Et une fois décidé, tu veux que ce soit calé.':r.j<-.25?' Et tu te gardes toujours le droit de changer d’avis.':'';
-  w.innerHTML=`<div class="hero" style="background:${M.c}"><div style="font-weight:800">${esc(P.name)}, tu es…</div><h2>${T.name}</h2><p style="margin:8px 0 0;font-weight:800">${T.tag}</p><p style="margin:8px 0 0">${r.ord.map(k=>cap(COL[k].nom)+' '+r.p[k]+' %').join(' · ')}</p></div>
+  const g1=s6(r.e,r.t),g2=s6(r.se,r.st),o1=[0,1,2,3].sort((x,y)=>g1[y]-g1[x]),p1=posw(r.e,r.t),p2=posw(r.se,r.st);
+  const li=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+  const eb=(g)=>[0,1,2,3].map(k=>`<div class="bar"><span>${cap(COL[k].nom)}</span><div><b style="width:${g[k]/6*100}%;background:${COL[k].c}"></b></div><span>${f1(g[k])}</span></div>`).join('');
+  const evo=[0,1,2,3].filter(k=>Math.abs(g2[k]-g1[k])>=.3).map(k=>`${COL[k].nom} ${g2[k]>g1[k]?'+':'−'}${f1(Math.abs(g2[k]-g1[k]))}`);
+  w.innerHTML=`<div class="hero" style="background:${M.c}"><div style="font-weight:800">${esc(P.name)}, tu es…</div><h2>${T.name}</h2><p style="margin:8px 0 0;font-weight:800">${T.tag}</p><p style="margin:8px 0 0">${o1.map(k=>cap(COL[k].nom)+' '+f1(g1[k])).join(' · ')} <span style="opacity:.75">(sur 6)</span></p></div>
   <div class="card"><p id="sync" style="margin:0 0 8px;font-weight:800"></p><h3>Ton code de secours</h3><div class="code">${enc(sums(P.ans))}</div><p class="small" style="text-align:center;margin:0">Et cache ton écran : les autres vont devoir te deviner !</p></div>
   <button class="btn" id="toG" style="min-height:64px;font-size:19px">Jouer à Qui est qui ?</button>
-  <div class="card"><h3>Ton portrait</h3><p>${T.portrait}</p><ul style="margin-top:10px">${F.map(x=>`<li>${x}</li>`).join('')}</ul></div>
-  <div class="card"><h3>Ta place sur la roue</h3>${wheel([{e:r.e,t:r.t,label:'Toi'},{e:r.se,t:r.st,label:'Sous pression',hollow:true,from:1}],340)}<p class="small" style="margin-top:8px">Plus ton point est loin du centre, plus ta couleur est marquée. Le point pointillé montre où tu glisses quand ça chauffe.</p></div>
-  <div class="two"><div class="card bars"><h3>Au naturel</h3>${bars(r.p,r.ord)}</div><div class="card bars"><h3>Sous pression</h3>${bars(r.ps,[0,1,2,3].sort((x,y)=>r.ps[y]-r.ps[x]))}</div></div>
-  <div class="two"><div class="card"><h3>Tes forces</h3><ul>${T.forces.map(x=>`<li>${x}</li>`).join('')}</ul></div><div class="card"><h3>Tes faiblesses possibles</h3><ul>${T.faibles.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>
+  <div class="card"><h3>Synthèse : ton style</h3><p>${T.portrait} Ta touche de ${COL[r.sec].nom} : ${C2.touche}</p><ul style="margin-top:10px">${F.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+  <div class="card"><h3>Avec les autres</h3><p>${C.rel}</p></div>
   <div class="card"><h3>Comment tu décides</h3><p>${T.decide}${dj}</p></div>
-  <div class="card"><h3>Ta valeur dans la bande</h3><p>${T.valeur}</p></div>
-  <div class="two"><div class="card"><h3>Pour bien communiquer avec toi</h3><p>${T.faire}</p></div><div class="card"><h3>À éviter avec toi</h3><p>${T.eviter}</p></div></div>
-  <div class="card"><h3>Sous pression</h3><p>${r.scol===r.col?'Tu restes fidèle à ta couleur, mais en plus intense : ':'Tu glisses vers le '+COL[r.scol].nom+' : '}${COL[r.scol].stress}</p></div>
+  <div class="card"><h3>Ta place sur la roue</h3>${wheel([{e:r.e,t:r.t,label:'Toi'},{e:r.se,t:r.st,label:'Sous pression',hollow:true,from:1}],340)}
+    <p style="margin-top:10px"><b>Au naturel :</b> position ${p1.n} sur 64, style ${p1.st}.<br><b>Sous pression :</b> position ${p2.n} sur 64, style ${p2.st}.</p>
+    <p class="small" style="margin-top:6px">Plus ton point est loin du centre, plus ta couleur est marquée (concentré) ; près du centre, tu t’adaptes à tout le monde (accommodant).</p></div>
+  <div class="card"><h3>Tes énergies, de 0 à 6</h3><div class="two"><div class="bars"><b>Au naturel</b>${eb(g1)}</div><div class="bars"><b>Sous pression</b>${eb(g2)}</div></div>
+    <p class="small" style="margin-top:10px">${evo.length?'Quand ça chauffe : '+evo.join(', ')+'.':'Sous pression, tes énergies bougent très peu : tu restes le même.'} ${r.scol===r.col?'Tu restes fidèle à ta couleur, en plus intense : ':'Tu glisses vers le '+COL[r.scol].nom+' : '}${COL[r.scol].stress}</p></div>
+  <div class="card"><h3>Tes points forts</h3>${li(uniq([...T.forces,...C.forces.slice(0,4),...C2.forces.slice(0,2)],10))}</div>
+  <div class="card"><h3>Tes faiblesses possibles</h3>${li(uniq([...T.faibles,...C.faibles.slice(0,5),...C2.faibles.slice(0,2)],10))}</div>
+  <div class="card"><h3>Ta valeur dans la bande</h3><p style="margin-bottom:8px">${T.valeur}</p>${li(uniq([...C.valeur.slice(0,6),...C2.valeur.slice(0,3)],9))}</div>
+  <div class="two"><div class="card"><h3>Pour bien communiquer avec toi</h3>${li(uniq([T.faire,...C.faire.slice(0,6),...C2.faire.slice(0,3)],10))}</div><div class="card"><h3>À éviter avec toi</h3>${li(uniq([T.eviter,...C.eviter.slice(0,6),...C2.eviter.slice(0,2)],9))}</div></div>
   <div class="card"><h3>Ton angle mort</h3><p>${T.angle}</p></div>
-  <div class="card"><h3>Ton opposé : ${O.name}</h3><p>${M.opp}</p></div>
-  <div class="card"><h3>Tes pistes pour 2027</h3><ul>${T.progres.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+  <div class="card"><h3>Ton opposé : ${O.name}</h3><p>${M.opp}</p><div class="two" style="margin-top:10px"><div><b>Avec lui, pense à…</b>${li(CO.oppFaire)}</div><div><b>Avec lui, évite…</b>${li(CO.oppEviter)}</div></div></div>
+  <div class="card"><h3>Tes pistes pour 2027</h3>${li(uniq([...T.progres,...C.progres.slice(0,4),...C2.progres.slice(0,1)],7))}</div>
   <div class="card"><h3>Version soirée</h3><div class="fun">
     <div><b>Au réveillon</b>${T.soiree}</div><div><b>Ton cocktail</b>${T.cocktail}</div><div><b>Ton animal totem</b>${T.animal}</div>
     <div><b>Ton rôle dans un film de braquage</b>${T.casse}</div><div><b>Ton style au karaoké</b>${T.karaoke}</div><div><b>Ta résolution qui ne tiendra pas</b>${T.resolution}</div></div></div>
@@ -437,6 +561,37 @@ function renderP(){
   $('toG').onclick=()=>{P.view='g';saveP();renderP();scrollTo(0,0)};
   const ag=$('again');
   ag.onclick=()=>{if(ag.dataset.s){P={name:'',ans:[]};saveP();renderP();scrollTo(0,0)}else{ag.dataset.s=1;ag.textContent='Sûr ? Ton résultat sera effacé. Touche encore pour confirmer.'}};
+}
+function renderQ(){
+  const w=$('pw'),S=LIVE,z=S.qz,R=ROUNDS[z.r],it=R.qs[z.q],key=z.r+'-'+z.q;
+  P.qa=P.qa||{};const mine=P.qa[key],pts=S.qsc&&+S.qsc[P.name]||0;
+  const score=`<p class="small" style="margin:0">Tes points bonus : <b style="color:var(--gold);font-size:18px">${pts}</b></p>`;
+  if(z.st==='end'){w.innerHTML=`<div class="qn">${R.title}</div>${H1('Fin de la manche')}<p style="margin:0">Le classement est sur la télé.</p>${score}`;return}
+  const vote=R.type==='vote',q=vote?it:it[0],opts=vote?(S.band||[]):it[1];
+  let res='';
+  if(z.st==='show'){
+    if(R.type==='quiz')res=mine===undefined?'Pas de réponse cette fois…':mine===it[2]?'Bravo ! +1 point':'Raté ! C’était « '+it[1][it[2]]+' ».';
+    else if(R.type==='maj')res=mine===undefined?'Pas de réponse cette fois…':S.qmaj&&S.qmaj.includes(mine)?'Tu penses comme la bande ! +1 point':'À contre-courant… 0 point.';
+    else res=S.qwin&&S.qwin.length?'La bande a désigné : '+S.qwin.map(esc).join(', '):'Résultat sur la télé';
+  }
+  w.innerHTML=`<div class="qn">${R.title} · question ${z.q+1} sur ${R.qs.length}</div><h2 class="qt">${q}</h2>${vote?'<p class="small" style="margin:0">Tu peux voter pour toi.</p>':''}
+  <div class="qopts">${(vote?opts.map((_,i)=>i):perm(key,opts.length)).map((k,p)=>{const o=opts[k],v=vote?o:k,ok=z.st==='show'&&R.type==='quiz'&&k===it[2];return `<button data-k="${k}" class="${mine===v?'on':''}${ok?' ok':''}" style="--c:${COL[p%4].c}"${z.st!=='open'?' disabled':''}><span>${LET[p]||''}</span>${vote?esc(o):o}</button>`}).join('')}</div>
+  ${res?`<div class="card"><p style="font-weight:900;font-size:20px">${res}</p></div>`:z.st==='open'?`<p class="small" style="margin:0">${mine!==undefined?'Réponse envoyée. Tu peux encore changer d’avis.':'Choisis ta réponse.'}</p>`:''}
+  ${score}`;
+  w.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{if(!LIVE.qz||LIVE.qz.st!=='open')return;const k=+b.dataset.k;P.qa[key]=vote?opts[k]:k;saveP();renderQ()});
+}
+function onState(d){
+  if(location.hash!=='#jouer')return;
+  if(!d||!Array.isArray(d.roster)||!d.roster.every(x=>typeof x==='string'))return;
+  const okS=a=>Array.isArray(a)&&a.every(x=>typeof x==='string');
+  const z=d.qz,qz=z&&typeof z==='object'&&Number.isInteger(z.r)&&ROUNDS[z.r]&&Number.isInteger(z.q)&&z.q>=0&&z.q<ROUNDS[z.r].qs.length&&['open','show','end'].includes(z.st)?{r:z.r,q:z.q,st:z.st}:null;
+  const s={ph:['bet','rev','end'].includes(d.ph)?d.ph:'bet',roster:d.roster.slice(0,16),sc:d.sc&&typeof d.sc==='object'?d.sc:null,qz,qsc:d.qsc&&typeof d.qsc==='object'?d.qsc:null,qmaj:Array.isArray(d.qmaj)?d.qmaj.filter(Number.isInteger):null,qwin:okS(d.qwin)?d.qwin:null,band:okS(d.band)?d.band.slice(0,24):[]};
+  const j=JSON.stringify(s);if(j===LIVEJ)return;
+  const pq=LIVE?JSON.stringify([LIVE.qz,LIVE.qmaj,LIVE.qwin,LIVE.qsc,LIVE.band]):'';
+  LIVEJ=j;LIVE=s;updSync();
+  const mid=P.started&&P.ans.length>0&&P.ans.length<NQ;
+  if(P.started&&!mid&&(s.qz||pq!==JSON.stringify([s.qz,s.qmaj,s.qwin,s.qsc,s.band]))&&(s.qz||pq.indexOf('{"r"')>=0)){renderP();pushP();return}
+  if(P.view==='g'&&P.ans.length>=NQ&&!P.manual)renderGA();
 }
 function renderGA(){
   const w=$('pw'),S=LIVE,me=P.name,back='<button class="ghost" id="toRes">← Revoir mon profil</button>';
@@ -676,14 +831,65 @@ function renderFocus(){
   const {pr,A}=cur,l=A.filter(e=>e.i===sel||e.j===sel).map(e=>({o:e.i===sel?e.j:e.i,v:e.v})).sort((x,y)=>y.v-x.v);
   f.innerHTML=`<div class="card"><h3>Les connexions de ${esc(pr[sel].n)}, ${TY[pr[sel].r.typ].name}</h3><div class="flist">${l.map(x=>`<div class="fl"><span>${esc(pr[x.o].n)}</span><div><b style="width:${x.v}%"></b></div><span>${x.v} %</span></div>`).join('')}</div></div>`;
 }
-function renderT(){drawQR();renderChips();renderRes();updLive()}
+function renderT(){drawQR();renderChips();renderRes();renderBonus();updLive()}
+if(!H.bz)H.bz={ans:{}};
+const qKey=()=>H.qz?H.qz.r+'-'+H.qz.q:null;
+function bandNames(){const s=new Set(H.pl.map(p=>p.n));if(room)room.peers().forEach(p=>{const q=p.presence;if(!p.isMe&&q&&q.app==='cq'&&typeof q.name==='string'&&q.name.trim())s.add(q.name.trim().slice(0,20))});return[...s].sort((a,b)=>a.localeCompare(b,'fr'))}
+function tally(key){const c={};Object.values(H.bz.ans[key]||{}).forEach(v=>{const k=String(v);c[k]=(c[k]||0)+1});return c}
+function majSet(key){const c=tally(key),m=Math.max(0,...Object.values(c));return m?Object.keys(c).filter(k=>c[k]===m):[]}
+function bonusPts(rOnly){const t={};Object.entries(H.bz.ans).forEach(([key,a])=>{const [r,q]=key.split('-').map(Number),R=ROUNDS[r];if(!R||R.type==='vote'||(rOnly!==undefined&&r!==rOnly))return;const ms=R.type==='maj'?majSet(key):null;Object.entries(a).forEach(([n,v])=>{t[n]=t[n]||0;if(R.type==='quiz'?v===R.qs[q][2]:ms.includes(String(v)))t[n]++})});return t}
+function record(){
+  if(!room||!H.qz||H.qz.st!=='open')return false;
+  const key=qKey(),a=H.bz.ans[key]=H.bz.ans[key]||{},R=ROUNDS[H.qz.r];let ch=false;
+  room.peers().forEach(p=>{const q=p.presence;if(p.isMe||!q||q.app!=='cq'||q.qk!==key||typeof q.name!=='string')return;const n=q.name.trim().slice(0,20);let v=q.qa;
+    if(R.type==='vote'){if(typeof v!=='string')return;v=v.slice(0,20)}else if(!Number.isInteger(v)||v<0||v>3)return;
+    if(a[n]!==v){a[n]=v;ch=true}});
+  if(ch)sv('cq4-h',H);return ch;
+}
+function renderBonus(){
+  const b=$('bonus');if(!b||location.hash!=='#tele')return;const z=H.qz;
+  $('topbox').hidden=!!z;$('res').hidden=!!z;
+  const tot=bonusPts();
+  const board=(t,title)=>{const ks=Object.keys(t).sort((x,y)=>t[y]-t[x]||x.localeCompare(y,'fr'));if(!ks.length)return '';const mx=Math.max(1,...Object.values(t));let pl=0;return `<div class="card lb"><h3>${title}</h3>${ks.map((n,r)=>{if(r===0||t[n]!==t[ks[r-1]])pl=r+1;return `<div class="lbr"><span class="rk">${pl}${pl===1?'er':'e'}</span><span>${esc(n)}</span><div><i style="width:${t[n]/mx*100}%"></i></div><span>${t[n]}</span></div>`}).join('')}</div>`};
+  if(!z){
+    b.innerHTML=`<h2 class="step">Manches bonus : la bande des 76-80</h2><p class="lead">Quatre manches pour remonter le temps, de la récré à 2050. Chacun répond en direct sur son téléphone, la télé affiche les réponses et compte les points.</p>
+    <div class="rounds">${ROUNDS.map((R,i)=>`<div class="card"><h3>${R.title}</h3><p>${R.lead}</p><p class="small" style="margin-top:6px">${R.qs.length} questions · ${R.type==='quiz'?'1 point par bonne réponse':R.type==='maj'?'1 point si tu penses comme la majorité':'pas de points, que des titres'}</p><button class="btn" data-r="${i}" style="margin-top:12px;width:100%">Lancer la manche</button></div>`).join('')}</div>
+    ${board(tot,'Classement des manches bonus')}${Object.keys(tot).length?'<button class="ghost" id="bzReset" style="margin-top:12px">Remettre les points bonus à zéro</button>':''}`;
+    b.querySelectorAll('[data-r]').forEach(x=>x.onclick=()=>{H.qz={r:+x.dataset.r,q:0,st:'open'};sv('cq4-h',H);renderBonus();scrollTo(0,0)});
+    const br=$('bzReset');if(br)br.onclick=()=>{if(br.dataset.s){H.bz={ans:{}};sv('cq4-h',H);renderBonus()}else{br.dataset.s=1;br.textContent='Sûr ? Touchez encore pour effacer les points bonus'}};
+    emitState();return;
+  }
+  const R=ROUNDS[z.r],it=R.qs[z.q],key=qKey(),a=H.bz.ans[key]||{},names=Object.keys(a);
+  if(z.st==='end'){
+    const body=R.type==='vote'?`<div class="hl">${R.qs.map((q,k)=>{const wn=majSet(z.r+'-'+k),c=tally(z.r+'-'+k);return `<div class="card"><h3>${q}</h3><span class="big">${wn.length?wn.map(esc).join(', '):'Personne'}</span><p>${wn.length?c[wn[0]]+' voix':'Aucun vote'}</p></div>`}).join('')}</div>`
+      :board(bonusPts(z.r),'Points de la manche')+'<div style="height:14px"></div>'+board(tot,'Classement général des manches bonus');
+    b.innerHTML=`<h2 class="step">Fin de la manche : ${R.title}</h2>${body||'<p class="lead">Aucune réponse reçue.</p>'}<div class="row" style="margin-top:18px"><button class="btn" id="qzBack">Retour aux manches</button></div>`;
+    $('qzBack').onclick=()=>{H.qz=null;sv('cq4-h',H);renderBonus();scrollTo(0,0)};
+    emitState();return;
+  }
+  const vote=R.type==='vote',opts=vote?bandNames():it[1],q=vote?it:it[0],c=tally(key),show=z.st==='show',ms=show&&!vote&&R.type==='maj'?majSet(key):show&&vote?majSet(key):[],total=bandNames().length;
+  b.innerHTML=`<h2 class="step">${R.title}</h2><p class="lead">Question ${z.q+1} sur ${R.qs.length}${R.type==='maj'?' · pas de bonne réponse : la majorité gagne':vote?' · votez pour un ami':''}</p>
+  <div class="qbig">${q}</div>
+  <div class="tvopts">${(vote?opts.map((_,i)=>i):perm(key,opts.length)).map((k,p)=>{const o=opts[k],v=vote?o:k,n=c[String(v)]||0,win=show&&(R.type==='quiz'?k===it[2]:ms.includes(String(v)));const who=show&&!vote?names.filter(x=>a[x]===v):[];return `<div class="tvo${win?' win':''}${show&&!win?' dim':''}" style="--c:${COL[p%4].c}"><span class="ltr">${LET[p]}</span><div><b>${vote?esc(o):o}</b>${show?`<div class="small">${n} ${vote?'voix':'réponse'+(n>1?'s':'')}${who.length?' · '+who.map(esc).join(', '):''}</div>`:''}</div></div>`}).join('')}</div>
+  ${show&&R.type==='quiz'&&it[3]?`<div class="card" style="margin-top:14px"><h3>Le saviez-vous ?</h3><p>${it[3]}</p></div>`:''}
+  ${show&&R.type==='maj'?`<p class="lead" style="margin-top:14px">La bande pense : <b>${ms.map(x=>it[1][+x]).join(' / ')||'personne n’a répondu'}</b></p>`:''}
+  ${show&&vote?`<p class="lead" style="margin-top:14px">Désigné par la bande : <b>${ms.map(esc).join(', ')||'personne'}</b></p>`:''}
+  ${show?'':`<p class="lead" style="margin-top:14px">Réponses reçues : <b>${names.length}</b>${total?' sur '+total:''}${names.length?' ('+names.map(esc).join(', ')+')':''}${room?'':' · sans connexion, répondez à voix haute'}</p>`}
+  <div class="row" style="margin-top:6px">${show?`<button class="btn" id="qzNext" style="min-height:64px;font-size:19px">${z.q<R.qs.length-1?'Question suivante':'Fin de la manche'}</button>`:`<button class="btn" id="qzShow" style="min-height:64px;font-size:19px">${R.type==='quiz'?'Afficher la réponse':'Afficher les résultats'}</button>`}<button class="ghost" id="qzQuit">Quitter la manche</button></div>`;
+  if(show)$('qzNext').onclick=()=>{if(z.q<R.qs.length-1){z.q++;z.st='open'}else z.st='end';sv('cq4-h',H);renderBonus();scrollTo(0,0)};
+  else $('qzShow').onclick=()=>{record();z.st='show';sv('cq4-h',H);renderBonus()};
+  $('qzQuit').onclick=()=>{H.qz=null;sv('cq4-h',H);renderBonus();scrollTo(0,0)};
+  emitState();
+}
 function betsNow(key){
   if(!room)return[];
   return room.peers().filter(p=>!p.isMe&&p.presence&&p.presence.app==='cq'&&p.presence.key===key&&p.presence.bets&&typeof p.presence.name==='string').map(p=>[p.presence.name,p.presence.bets]);
 }
 function stateObj(){
   const roster=H.pl.map(p=>p.n).sort((a,b)=>a.localeCompare(b,'fr'));
-  return{ph:H.g.ph,roster,sc:H.g.ph==='end'?SC:null};
+  const z=H.qz;let qmaj=null,qwin=null;
+  if(z&&z.st==='show'){const R=ROUNDS[z.r];if(R.type==='maj')qmaj=majSet(qKey()).map(Number);if(R.type==='vote')qwin=majSet(qKey())}
+  return{ph:H.g.ph,roster,sc:H.g.ph==='end'?SC:null,qz:z?{r:z.r,q:z.q,st:z.st}:null,qsc:bonusPts(),qmaj,qwin,band:bandNames()};
 }
 let lastS='';
 function emitState(force){
@@ -717,6 +923,7 @@ function syncPlayers(){
     changed=true;
   });
   if(changed){resetGame();sv('cq4-h',H);sel=-1;renderChips();renderRes()}
+  if(record())renderBonus();
   updLive();
 }
 const GID=(new URLSearchParams(location.search).get('g')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
@@ -782,16 +989,11 @@ function initRoom(){
   try{room=makeRoom()}catch(e){room=null}
   if(!room){updLive();return}
   room.onPeers(ch=>{if(location.hash==='#tele'){syncPlayers();if(ch.joined.length)emitState(true)}});
-  room.on('state',m=>{
-    if(location.hash!=='#jouer')return;
-    const d=m.data;if(!d||!Array.isArray(d.roster)||!d.roster.every(x=>typeof x==='string'))return;
-    const s={ph:['bet','rev','end'].includes(d.ph)?d.ph:'bet',roster:d.roster.slice(0,16),sc:d.sc&&typeof d.sc==='object'?d.sc:null},j=JSON.stringify(s);
-    if(j===LIVEJ)return;LIVEJ=j;LIVE=s;updSync();
-    if(P.view==='g'&&P.ans.length>=NQ&&!P.manual)renderGA();
-  });
+  room.on('state',m=>onState(m.data));
   setInterval(()=>emitState(true),4000);
   pushP();
 }
+
 
 function route(){
   const h=location.hash.slice(1);
