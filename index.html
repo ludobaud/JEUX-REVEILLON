@@ -65,7 +65,7 @@ input{width:100%;min-height:50px;font-size:17px;padding:10px 14px;border-radius:
 
 <section id="play" hidden>
 <style>
-#play .wrap{max-width:640px;min-height:100vh;display:flex;flex-direction:column;gap:16px;padding-top:24px}
+#play .wrap{max-width:640px;min-height:100vh;display:flex;flex-direction:column;gap:16px;padding-top:52px}
 .prog{height:10px;background:var(--pan);border-radius:9px;overflow:hidden}
 .prog i{display:block;height:100%;background:linear-gradient(90deg,#e5383b,#ffc93c,#2bb673,#3a86ff);transition:width .3s}
 .qn{font-size:15px;color:var(--gold);font-weight:800}
@@ -511,9 +511,10 @@ function renderP(){
     <p class="small" style="margin:0">Environ 6 minutes. Tout le monde joue en même temps. Garde ton résultat secret jusqu’au jeu « Qui est qui ? ».</p>
     <form id="pf" style="display:grid;gap:12px"><label style="display:grid;gap:6px;font-weight:800">Ton prénom<input id="pname" maxlength="20" autocomplete="off"></label><button class="btn">C’est parti</button></form>
     <p class="err" id="pferr"></p>
+    ${joinCard()}
     ${others.length?`<div class="card"><h3>Reprendre une partie commencée ici</h3><div class="nums">${others.map(([k,v])=>`<button data-res="${esc(k)}">${esc(v.name)} · ${v.n>=NQ?'terminé':v.n+'/'+NQ}</button>`).join('')}</div></div>`:''}`;
     w.querySelectorAll('[data-res]').forEach(b=>b.onclick=()=>{const o=ld(PKEY+'-'+b.dataset.res,null);if(o){P=o;saveP();renderP();scrollTo(0,0)}});
-    $('pname').value=P.name||'';
+    $('pname').value=P.name||'';bindJoin();
     $('pf').onsubmit=e=>{e.preventDefault();const n=$('pname').value.trim();if(!n){$('pferr').textContent='Il manque ton prénom.';return}P={name:n,ans:[],started:1};saveP();renderP()};
     return;
   }
@@ -671,8 +672,8 @@ function drawQR(){
   const q=$('qr');q.innerHTML='';
   if(!/^https?:/.test(location.protocol)){$('qrmsg').textContent='Mettez d’abord ce fichier en ligne (Netlify, GitHub Pages…) et ouvrez-le depuis son adresse web : le QR code apparaîtra ici.';return}
   const url=location.origin+location.pathname+'?g='+H.gid+'#jouer';
-  if(window.QRCode){new QRCode(q,{text:url,width:340,height:340,colorDark:'#0c1426',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});$('qrmsg').textContent='Partie '+H.gid+' · '+url}
-  else $('qrmsg').textContent='QR code indisponible. Envoyez ce lien : '+url;
+  if(window.QRCode){new QRCode(q,{text:url,width:340,height:340,colorDark:'#0c1426',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});$('qrmsg').innerHTML='<b style="display:block;font-size:30px;letter-spacing:.08em;color:#0c1426">Code de la partie : '+H.gid+'</b>'+esc(url)}
+  else $('qrmsg').innerHTML='<b style="display:block;font-size:30px;letter-spacing:.08em;color:#0c1426">Code de la partie : '+H.gid+'</b>QR code indisponible. Lien : '+esc(url);
 }
 const perr=t=>$('perr').textContent=t;
 $('addf').onsubmit=e=>{
@@ -926,7 +927,18 @@ function syncPlayers(){
   if(record())renderBonus();
   updLive();
 }
-const GID=(new URLSearchParams(location.search).get('g')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
+let GID=(new URLSearchParams(location.search).get('g')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
+if(GID)sv('cq4-gid',GID);else GID=String(ld('cq4-gid','')||'').replace(/[^A-Z0-9]/g,'');
+function updBadge(){
+  let b=$('badge');
+  if(location.hash!=='#jouer'){if(b)b.hidden=true;return}
+  if(!b){b=document.createElement('div');b.id='badge';b.style.cssText='position:fixed;top:10px;right:10px;z-index:9;padding:6px 12px;border-radius:999px;font:800 13px Nunito,sans-serif;box-shadow:0 2px 8px #0006';document.body.appendChild(b)}
+  b.hidden=false;
+  const st=!GID?['Pas relié à la télé','#5b6478']:room&&room.ok?['✓ Relié à la télé · '+GID,'#2bb673']:room&&room.err==='host'?['Télé introuvable : vérifie le code '+GID,'#e5383b']:['Connexion à la télé…','#f2c14e'];
+  b.textContent=st[0];b.style.background=st[1];b.style.color='#0c1426';
+}
+function joinCard(){return GID?'':`<div class="card"><h3>Relier ton téléphone à la télé</h3><p class="small" style="margin:0 0 10px">Scanne le QR code de la télé, ou tape le code de la partie affiché sous le QR code.</p><div class="row" style="display:flex;gap:10px;flex-wrap:wrap"><input id="gcode" maxlength="8" placeholder="Code, ex. KXPLMB" style="flex:1 1 160px;text-transform:uppercase" autocomplete="off"><button class="btn" id="gjoin" style="flex:1 1 120px">Rejoindre</button></div></div>`}
+function bindJoin(){const b=$('gjoin');if(!b)return;b.onclick=()=>{const c=$('gcode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length<4)return;sv('cq4-gid',c);location.href=location.pathname+'?g='+c+'#jouer'}}
 const HID=g=>'cq-reveillon-2026-'+g;
 function makeRoom(){
   if(!window.Peer)return null;
@@ -935,7 +947,7 @@ function makeRoom(){
   R.onPeers=f=>{ps.push(f);return()=>{}};
   R.on=(t,f)=>{(lis[t]=lis[t]||[]).push(f);return()=>{}};
   if(tv){
-    sv('cq4-h',H);
+    sv('cq4-h',H);sv('cq4-gid',H.gid);
     const conns=new Map();
     R.peers=()=>[...conns.values()].filter(x=>x.p).map(x=>({peer:x.c.peer,isMe:false,kind:'viewer',presence:x.p}));
     R.presence=async()=>{};
@@ -965,16 +977,16 @@ function makeRoom(){
       if(!peer||!peer.open)return;
       try{if(conn)conn.close()}catch(e){}
       const c=conn=peer.connect(HID(GID),{reliable:true});
-      c.on('open',()=>{if(c!==conn)return;R.ok=true;send();updSync()});
+      c.on('open',()=>{if(c!==conn)return;R.ok=true;R.err=null;send();updSync();updBadge()});
       c.on('data',d=>{if(d&&d.t==='e'&&typeof d.topic==='string')(lis[d.topic]||[]).forEach(f=>{try{f({topic:d.topic,data:d.data})}catch(e){}})});
-      c.on('close',()=>{if(c===conn){R.ok=false;updSync()}});
+      c.on('close',()=>{if(c===conn){R.ok=false;updSync();updBadge()}});
       c.on('error',()=>{});
     };
     const start=()=>{
       peer=new Peer({debug:0});
       peer.on('open',connect);
       peer.on('disconnected',()=>setTimeout(()=>{try{peer.reconnect()}catch(e){}},2000));
-      peer.on('error',e=>{if(['network','server-error','socket-error','socket-closed'].includes(e.type)){R.ok=false;try{peer.destroy()}catch(_){}setTimeout(start,4000)}});
+      peer.on('error',e=>{if(e.type==='peer-unavailable'){R.err='host';updBadge();return}if(['network','server-error','socket-error','socket-closed'].includes(e.type)){R.ok=false;updBadge();try{peer.destroy()}catch(_){}setTimeout(start,4000)}});
     };
     start();
     setInterval(()=>{if(peer&&peer.open&&(!conn||!conn.open))connect()},5000);
@@ -991,14 +1003,14 @@ function initRoom(){
   room.onPeers(ch=>{if(location.hash==='#tele'){syncPlayers();if(ch.joined.length)emitState(true)}});
   room.on('state',m=>onState(m.data));
   setInterval(()=>emitState(true),4000);
-  pushP();
+  pushP();updBadge();
 }
 
 
 function route(){
   const h=location.hash.slice(1);
   $('home').hidden=h==='jouer'||h==='tele';$('play').hidden=h!=='jouer';$('tv').hidden=h!=='tele';
-  initRoom();
+  initRoom();updBadge();
   if(h==='jouer'){renderP();pushP()}if(h==='tele')renderT();scrollTo(0,0);
 }
 $('goTv').onclick=()=>location.hash='tele';
