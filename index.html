@@ -905,7 +905,7 @@ function updLive(){
   if(!room){c.textContent='Connexion directe indisponible : saisie des codes à la main.';lv.innerHTML='';}
   else{
     const ps=room.peers().filter(p=>!p.isMe&&p.presence&&p.presence.app==='cq');
-    c.textContent=!room.ok?'Connexion au relais Internet…':ps.length?'Connexion directe active : les résultats arrivent tout seuls.':'Connexion directe active. En attente des téléphones…';
+    c.textContent=!room.ok?'Connexion au relais Internet…':ps.length?'Relais Internet actif (version du 30/12) : les résultats arrivent tout seuls.':'Relais Internet actif (version du 30/12). En attente des téléphones…';
     lv.innerHTML=ps.map(p=>{const q=p.presence,n=typeof q.name==='string'?esc(q.name.slice(0,20)):'Quelqu’un';return `<span class="chip" style="padding:8px 14px">${n} · ${q.code?'prêt ✓':typeof q.name==='string'?'question '+Math.min(+q.q||0,NQ)+'/'+NQ:'arrive…'}</span>`}).join('');
   }
   const li=$('lockinfo');
