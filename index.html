@@ -90,6 +90,32 @@ input{width:100%;min-height:50px;font-size:17px;padding:10px 14px;border-radius:
 .fun div{background:#0a1120;border-radius:14px;padding:12px 14px}
 .fun b{display:block;color:var(--gold);font-size:14px}
 .bars>b{font-size:15px}
+.hero2{border-radius:24px;padding:22px 20px;color:#111;text-align:center}
+.hero2 h2{font-size:clamp(38px,11vw,56px)}
+.emb{display:grid;place-items:center;margin:0 auto 6px}
+.emb.sm{width:90px;height:90px;border-radius:50%;flex:none;margin:0}
+.kw{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.kw span{background:#0c1426;color:#fff;border-radius:999px;padding:6px 14px;font-weight:800;font-size:15px}
+.eq{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;text-align:center}
+.eqb{position:relative;height:150px;background:#0a1120;border-radius:12px;overflow:hidden}
+.eqb i{position:absolute;left:18%;right:18%;bottom:0;border-radius:8px 8px 0 0}
+.eqb i.g2{left:8%;right:8%;border:3px dashed;border-bottom:0;background:transparent}
+.eqc b{display:block;font-size:22px;margin-top:6px}
+.eqc span{font-size:13px;color:var(--mute)}
+.ic ul{padding-left:1.1em}.ic li{margin-bottom:4px}
+.mode{display:grid;gap:8px}
+.mode div{border-radius:12px;padding:10px 12px;font-weight:700}
+.mode .ok{background:#163d2c}.mode .no{background:#4a1d24}
+.twoc{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));align-items:center}
+.opp{display:flex;gap:14px;align-items:center}
+.tiles{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.tiles div{background:#0a1120;border-radius:14px;padding:12px;font-size:15px;line-height:1.35}
+.tiles em{display:block;font-style:normal;font-size:34px;line-height:1.1}
+.tiles b{display:block;color:var(--gold);font-size:13px;margin:4px 0 2px}
+details summary{cursor:pointer;font-weight:900;color:var(--gold);min-height:28px}
+.ov{position:fixed;inset:0;z-index:20;background:#000c;display:grid;place-items:center;padding:16px;overflow:auto}
+.ovb{background:var(--pan);border-radius:20px;padding:16px;display:grid;gap:12px;width:min(100%,420px)}
+.ovb img{width:100%;border-radius:14px;display:block}
 .qopts{display:grid;gap:10px}
 .qopts button{display:flex;gap:12px;align-items:center;text-align:left;background:var(--pan);color:var(--ink);border:3px solid var(--c);min-height:62px;font-size:18px}
 .qopts button span{flex:none;width:34px;height:34px;border-radius:50%;background:var(--c);color:#111;display:grid;place-items:center;font-weight:900}
@@ -346,6 +372,68 @@ const CX=[
   oppEviter:['L’improvisation','Les émotions à la place des arguments','Le bruit','Le retard','Le flou']}
 ];
 const OPC=[2,3,0,1];
+const EXTRA=[
+ {mots:['Énergique','Entraînant','Décidé'],cocktailE:'🍹',animalE:'🦁'},
+ {mots:['Lucide','Exigeant','Fiable'],cocktailE:'🥃',animalE:'🦅'},
+ {mots:['Spontané','Créatif','Contagieux'],cocktailE:'🍸',animalE:'🦜'},
+ {mots:['Chaleureux','Rassembleur','Attentionné'],cocktailE:'🍷',animalE:'🐬'},
+ {mots:['Bienveillant','À l’écoute','Fidèle'],cocktailE:'☕',animalE:'🐼'},
+ {mots:['Calme','Loyal','Constant'],cocktailE:'🥂',animalE:'🐢'},
+ {mots:['Observateur','Réfléchi','Pince-sans-rire'],cocktailE:'🍸',animalE:'🐱'},
+ {mots:['Rigoureux','Logique','Organisé'],cocktailE:'🥃',animalE:'🐜'}
+];
+function emblemSVG(k,s){
+  const o='<g fill="none" stroke="#0c1426" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">',F='#0c1426';
+  const rays=(n,r1,r2,dot)=>Array.from({length:n},(_,i)=>{const a=i*2*Math.PI/n,c=Math.cos(a),si=Math.sin(a);return `<line x1="${50+r1*c}" y1="${50+r1*si}" x2="${50+r2*c}" y2="${50+r2*si}"/>`+(dot?`<circle cx="${50+(r2+6)*c}" cy="${50+(r2+6)*si}" r="3" fill="${F}" stroke="none"/>`:'')}).join('');
+  const b=[
+   `<line x1="18" y1="82" x2="62" y2="30"/><circle cx="18" cy="82" r="6" fill="${F}"/><path d="M60 72V40l24-7v31"/><circle cx="54" cy="74" r="7" fill="${F}"/><circle cx="78" cy="66" r="7" fill="${F}"/>`,
+   `<circle cx="50" cy="50" r="26"/><circle cx="50" cy="50" r="7" fill="${F}"/>${rays(8,8,42)}`,
+   `${rays(12,12,34,1)}<circle cx="50" cy="50" r="5" fill="${F}"/>`,
+   `<circle cx="50" cy="50" r="18" fill="${F}"/>${rays(12,27,40)}`,
+   `<path d="M50 14C64 34 74 44 67 62C62 74 38 74 33 62C27 48 40 40 50 14Z" fill="${F}"/><line x1="24" y1="86" x2="76" y2="74"/><line x1="24" y1="74" x2="76" y2="86"/>`,
+   `<path d="M40 88L44 36H56L60 88Z" fill="${F}"/><rect x="41" y="22" width="18" height="12" rx="2"/><path d="M41 28L12 18M41 28L12 38M59 28L88 18M59 28L88 38" stroke-width="4"/>`,
+   `<path d="M24 30L32 16L42 26M76 30L68 16L58 26"/><path d="M50 22C30 22 20 40 22 60C24 80 76 80 78 60C80 40 70 22 50 22Z"/><circle cx="38" cy="44" r="10"/><circle cx="62" cy="44" r="10"/><circle cx="38" cy="44" r="3" fill="${F}"/><circle cx="62" cy="44" r="3" fill="${F}"/><path d="M46 56L50 62L54 56Z" fill="${F}"/>`,
+   `<circle cx="50" cy="50" r="36"/><line x1="50" y1="50" x2="50" y2="28"/><line x1="50" y1="50" x2="66" y2="58"/>${rays(12,30,34)}<circle cx="50" cy="50" r="4" fill="${F}"/>`
+  ][k];
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${s}" height="${s}">${o}${b}</g></svg>`;
+}
+const emblem=(k,s)=>emblemSVG(k,s).replace('<svg ','<svg aria-hidden="true" ');
+function wrapT(x,t,cx,y,mw,lh){const ws=String(t).split(' ');let l='';const out=[];ws.forEach(w=>{const tt=l?l+' '+w:w;if(x.measureText(tt).width>mw&&l){out.push(l);l=w}else l=tt});if(l)out.push(l);out.forEach((s,i)=>x.fillText(s,cx,y+i*lh));return y+out.length*lh}
+async function drawCard(r,T,X,forces,g1,o1){
+  const W=1080,Hh=1920,cv=document.createElement('canvas');cv.width=W;cv.height=Hh;const x=cv.getContext('2d');
+  try{await document.fonts.ready}catch(e){}
+  const col=COL[r.col].c;
+  x.fillStyle=col;x.fillRect(0,0,W,Hh);
+  x.fillStyle='#0c1426';x.beginPath();x.roundRect?x.roundRect(40,900,W-80,940,48):x.rect(40,900,W-80,940);x.fill();
+  const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(emblemSVG(r.typ,300));
+  await new Promise(res=>{img.onload=res;img.onerror=res});
+  try{x.drawImage(img,W/2-150,90,300,300)}catch(e){}
+  x.textAlign='center';x.fillStyle='#0c1426';
+  x.font='800 46px Nunito, sans-serif';x.fillText(P.name+', tu es…',W/2,460);
+  x.font='700 100px Fraunces, Georgia, serif';let y=wrapT(x,T.name,W/2,580,W-140,108);
+  x.font='italic 500 44px Fraunces, Georgia, serif';y=wrapT(x,T.tag,W/2,y+20,W-180,56);
+  x.font='800 38px Nunito, sans-serif';x.fillText(X.mots.join('  ·  '),W/2,Math.min(y+40,860));
+  x.textAlign='left';x.fillStyle='#f2c14e';x.font='900 38px Nunito, sans-serif';x.fillText('Mes énergies (sur 6)',100,990);
+  o1.forEach((k,i)=>{const yy=1040+i*72;x.fillStyle='#f6f0e2';x.font='800 34px Nunito, sans-serif';x.fillText(cap(COL[k].nom),100,yy+30);x.fillStyle='#1e2c48';x.fillRect(300,yy,560,36);x.fillStyle=COL[k].c;x.fillRect(300,yy,560*g1[k]/6,36);x.fillStyle='#f6f0e2';x.fillText(f1(g1[k]),890,yy+30)});
+  x.fillStyle='#f2c14e';x.font='900 38px Nunito, sans-serif';x.fillText('Mes super-pouvoirs',100,1380);
+  x.fillStyle='#f6f0e2';x.font='700 34px Nunito, sans-serif';let yy=1435;forces.slice(0,3).forEach(f=>{yy=wrapT(x,'✦ '+f,100,yy,W-220,44)+6});
+  x.fillStyle='#f2c14e';x.font='900 38px Nunito, sans-serif';x.fillText('Mon cocktail',100,yy+40);
+  x.fillStyle='#f6f0e2';x.font='700 32px Nunito, sans-serif';wrapT(x,X.cocktailE+' '+T.cocktail,100,yy+90,W-220,42);
+  x.textAlign='center';x.fillStyle='#0c1426';x.font='800 30px Nunito, sans-serif';x.fillText('Le quiz des couleurs du réveillon · '+new Date().getFullYear(),W/2,1890);
+  return cv;
+}
+async function showCard(r,T,X,forces,g1,o1){
+  const ov=$('cardov');ov.hidden=false;ov.innerHTML='<div class="ovb"><p style="text-align:center;font-weight:800">Préparation de ta carte…</p></div>';
+  let cv;try{cv=await drawCard(r,T,X,forces,g1,o1)}catch(e){ov.innerHTML='<div class="ovb"><p>Impossible de créer la carte sur ce téléphone.</p><button class="ghost" id="ovx">Fermer</button></div>';$('ovx').onclick=()=>ov.hidden=true;return}
+  const url=cv.toDataURL('image/png'),fname='ma-couleur-'+(P.name.normalize('NFD').replace(/[^A-Za-z0-9]/g,'')||'reveillon')+'.png';
+  let file=null;try{const bl=await new Promise(res=>cv.toBlob(res,'image/png'));file=new File([bl],fname,{type:'image/png'})}catch(e){}
+  const canShare=file&&navigator.canShare&&navigator.canShare({files:[file]});
+  ov.innerHTML=`<div class="ovb"><img src="${url}" alt="Ta carte de profil"><p class="small" style="margin:0;text-align:center">Sur iPhone : appui long sur l’image, puis « Enregistrer l’image » ou « Ajouter à Photos ».</p>
+  ${canShare?'<button class="btn" id="ovs">Partager ou enregistrer</button>':''}<a class="btn" id="ovd" href="${url}" download="${fname}" style="display:grid;place-items:center;text-decoration:none">Télécharger l’image</a><button class="ghost" id="ovx">Fermer</button></div>`;
+  $('ovx').onclick=()=>{ov.hidden=true};
+  const sb=$('ovs');if(sb)sb.onclick=()=>{navigator.share({files:[file],title:'Ma couleur du réveillon'}).catch(()=>{})};
+}
+
 const hs=s=>{let x=2166136261;for(const ch of s){x^=ch.charCodeAt(0);x=Math.imul(x,16777619)>>>0}return x};
 const perm=(key,n)=>Array.from({length:n},(_,i)=>i).sort((a,b)=>hs(key+'|'+a)-hs(key+'|'+b));
 const uniq=(a,n)=>[...new Set(a)].slice(0,n);
@@ -529,35 +617,42 @@ function renderP(){
     if(i)$('back').onclick=()=>{P.ans.pop();saveP();renderP()};
     return;
   }
-  const r=prof(sums(P.ans)),T=TY[r.typ],M=COL[r.col],F=facets(r),O=TY[OPP[r.typ]],C=CX[r.col],C2=CX[r.sec],CO=CX[OPC[r.col]];
+  const r=prof(sums(P.ans)),T=TY[r.typ],M=COL[r.col],F=facets(r),O=TY[OPP[r.typ]],C=CX[r.col],C2=CX[r.sec],CO=CX[OPC[r.col]],X=EXTRA[r.typ];
   const dj=r.j>.25?' Et une fois décidé, tu veux que ce soit calé.':r.j<-.25?' Et tu te gardes toujours le droit de changer d’avis.':'';
   const g1=s6(r.e,r.t),g2=s6(r.se,r.st),o1=[0,1,2,3].sort((x,y)=>g1[y]-g1[x]),p1=posw(r.e,r.t),p2=posw(r.se,r.st);
   const li=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
-  const eb=(g)=>[0,1,2,3].map(k=>`<div class="bar"><span>${cap(COL[k].nom)}</span><div><b style="width:${g[k]/6*100}%;background:${COL[k].c}"></b></div><span>${f1(g[k])}</span></div>`).join('');
+  const forces=uniq([...T.forces.slice(0,4),C2.forces[0]],5),faib=uniq([...T.faibles.slice(0,3),...C2.faibles.slice(0,2)],5);
+  const faire=C.faire.slice(0,3),evit=C.eviter.slice(0,3);
   const evo=[0,1,2,3].filter(k=>Math.abs(g2[k]-g1[k])>=.3).map(k=>`${COL[k].nom} ${g2[k]>g1[k]?'+':'−'}${f1(Math.abs(g2[k]-g1[k]))}`);
-  w.innerHTML=`<div class="hero" style="background:${M.c}"><div style="font-weight:800">${esc(P.name)}, tu es…</div><h2>${T.name}</h2><p style="margin:8px 0 0;font-weight:800">${T.tag}</p><p style="margin:8px 0 0">${o1.map(k=>cap(COL[k].nom)+' '+f1(g1[k])).join(' · ')} <span style="opacity:.75">(sur 6)</span></p></div>
+  const eq=`<div class="eq">${o1.map(k=>`<div class="eqc"><div class="eqb"><i class="g2" style="height:${g2[k]/6*100}%;border-color:${COL[k].c}"></i><i style="height:${g1[k]/6*100}%;background:${COL[k].c}"></i></div><b>${f1(g1[k])}</b><span>${cap(COL[k].nom)}</span></div>`).join('')}</div>`;
+  w.innerHTML=`<div class="hero2" style="background:${M.c}"><div class="emb">${emblem(r.typ,150)}</div><div style="font-weight:800">${esc(P.name)}, tu es…</div><h2>${T.name}</h2><p class="poem" style="margin:6px 0 10px;font-size:19px">${T.tag}</p><div class="kw">${X.mots.map(m=>`<span>${m}</span>`).join('')}</div></div>
+  <button class="btn" id="saveCard" style="min-height:60px;font-size:18px">Enregistrer ma carte sur le téléphone</button>
   <div class="card"><p id="sync" style="margin:0 0 8px;font-weight:800"></p><h3>Ton code de secours</h3><div class="code">${enc(sums(P.ans))}</div><p class="small" style="text-align:center;margin:0">Et cache ton écran : les autres vont devoir te deviner !</p></div>
   <button class="btn" id="toG" style="min-height:64px;font-size:19px">Jouer à Qui est qui ?</button>
-  <div class="card"><h3>Synthèse : ton style</h3><p>${T.portrait} Ta touche de ${COL[r.sec].nom} : ${C2.touche}</p><ul style="margin-top:10px">${F.map(x=>`<li>${x}</li>`).join('')}</ul></div>
-  <div class="card"><h3>Avec les autres</h3><p>${C.rel}</p></div>
-  <div class="card"><h3>Comment tu décides</h3><p>${T.decide}${dj}</p></div>
-  <div class="card"><h3>Ta place sur la roue</h3>${wheel([{e:r.e,t:r.t,label:'Toi'},{e:r.se,t:r.st,label:'Sous pression',hollow:true,from:1}],340)}
-    <p style="margin-top:10px"><b>Au naturel :</b> position ${p1.n} sur 64, style ${p1.st}.<br><b>Sous pression :</b> position ${p2.n} sur 64, style ${p2.st}.</p>
-    <p class="small" style="margin-top:6px">Plus ton point est loin du centre, plus ta couleur est marquée (concentré) ; près du centre, tu t’adaptes à tout le monde (accommodant).</p></div>
-  <div class="card"><h3>Tes énergies, de 0 à 6</h3><div class="two"><div class="bars"><b>Au naturel</b>${eb(g1)}</div><div class="bars"><b>Sous pression</b>${eb(g2)}</div></div>
-    <p class="small" style="margin-top:10px">${evo.length?'Quand ça chauffe : '+evo.join(', ')+'.':'Sous pression, tes énergies bougent très peu : tu restes le même.'} ${r.scol===r.col?'Tu restes fidèle à ta couleur, en plus intense : ':'Tu glisses vers le '+COL[r.scol].nom+' : '}${COL[r.scol].stress}</p></div>
-  <div class="card"><h3>Tes points forts</h3>${li(uniq([...T.forces,...C.forces.slice(0,4),...C2.forces.slice(0,2)],10))}</div>
-  <div class="card"><h3>Tes faiblesses possibles</h3>${li(uniq([...T.faibles,...C.faibles.slice(0,5),...C2.faibles.slice(0,2)],10))}</div>
-  <div class="card"><h3>Ta valeur dans la bande</h3><p style="margin-bottom:8px">${T.valeur}</p>${li(uniq([...C.valeur.slice(0,6),...C2.valeur.slice(0,3)],9))}</div>
-  <div class="two"><div class="card"><h3>Pour bien communiquer avec toi</h3>${li(uniq([T.faire,...C.faire.slice(0,6),...C2.faire.slice(0,3)],10))}</div><div class="card"><h3>À éviter avec toi</h3>${li(uniq([T.eviter,...C.eviter.slice(0,6),...C2.eviter.slice(0,2)],9))}</div></div>
-  <div class="card"><h3>Ton angle mort</h3><p>${T.angle}</p></div>
-  <div class="card"><h3>Ton opposé : ${O.name}</h3><p>${M.opp}</p><div class="two" style="margin-top:10px"><div><b>Avec lui, pense à…</b>${li(CO.oppFaire)}</div><div><b>Avec lui, évite…</b>${li(CO.oppEviter)}</div></div></div>
-  <div class="card"><h3>Tes pistes pour 2027</h3>${li(uniq([...T.progres,...C.progres.slice(0,4),...C2.progres.slice(0,1)],7))}</div>
-  <div class="card"><h3>Version soirée</h3><div class="fun">
-    <div><b>Au réveillon</b>${T.soiree}</div><div><b>Ton cocktail</b>${T.cocktail}</div><div><b>Ton animal totem</b>${T.animal}</div>
-    <div><b>Ton rôle dans un film de braquage</b>${T.casse}</div><div><b>Ton style au karaoké</b>${T.karaoke}</div><div><b>Ta résolution qui ne tiendra pas</b>${T.resolution}</div></div></div>
+  <div class="card"><h3>Tes énergies, de 0 à 6</h3>${eq}<p class="small" style="margin-top:8px">Plein : au naturel. Contour : sous pression. ${evo.length?'Quand ça chauffe : '+evo.join(', ')+'.':'Sous pression, tu restes le même.'}</p></div>
+  <div class="card"><h3>En deux mots</h3><p>${T.portrait.split('. ')[0]}. Ta touche de ${COL[r.sec].nom} : ${C2.touche}</p></div>
+  <div class="two"><div class="card ic"><h3>✦ Tes 5 super-pouvoirs</h3>${li(forces)}</div><div class="card ic"><h3>⚠ Tes 5 pièges</h3>${li(faib)}</div></div>
+  <div class="card"><h3>Ton mode d’emploi, pour les autres</h3><div class="mode">${faire.map(x=>`<div class="ok">✓ ${x}</div>`).join('')}${evit.map(x=>`<div class="no">✗ ${x}</div>`).join('')}</div></div>
+  <div class="card"><h3>Sous pression</h3><div class="twoc">${wheel([{e:r.e,t:r.t,label:'Toi'},{e:r.se,t:r.st,label:'Sous pression',hollow:true,from:1}],340)}<p>${r.scol===r.col?'Tu restes fidèle à ta couleur, en plus intense : ':'Tu glisses vers le '+COL[r.scol].nom+' : '}${COL[r.scol].stress}</p></div></div>
+  <div class="card opp"><div class="emb sm" style="background:${COL[TY[OPP[r.typ]].col].c}">${emblem(OPP[r.typ],70)}</div><div><h3>Ton opposé : ${O.name}</h3><p>${M.opp.split('. ')[0]}.</p></div></div>
+  <div class="card"><h3>Version soirée</h3><div class="tiles">
+    <div><em>${X.cocktailE}</em><b>Ton cocktail</b>${T.cocktail}</div><div><em>${X.animalE}</em><b>Ton animal totem</b>${T.animal}</div>
+    <div><em>💰</em><b>Dans un film de braquage</b>${T.casse}</div><div><em>🎤</em><b>Au karaoké</b>${T.karaoke}</div>
+    <div><em>🥂</em><b>Au réveillon</b>${T.soiree}</div><div><em>📅</em><b>Ta résolution qui ne tiendra pas</b>${T.resolution}</div></div></div>
+  <div class="card"><h3>3 pistes pour 2027</h3>${li(uniq([...T.progres,...C.progres.slice(0,2)],3))}</div>
+  <details class="card"><summary>Voir le profil détaillé</summary>
+    <h3 style="margin-top:14px">Ton style</h3><p>${T.portrait}</p><ul style="margin-top:8px">${F.map(x=>`<li>${x}</li>`).join('')}</ul>
+    <h3 style="margin-top:14px">Avec les autres</h3><p>${C.rel}</p>
+    <h3 style="margin-top:14px">Comment tu décides</h3><p>${T.decide}${dj}</p>
+    <h3 style="margin-top:14px">Ta position sur la roue</h3><p>Au naturel : ${p1.n} sur 64, style ${p1.st}. Sous pression : ${p2.n} sur 64, style ${p2.st}.</p>
+    <h3 style="margin-top:14px">Ta valeur dans la bande</h3><p>${T.valeur}</p>${li(uniq(C.valeur.slice(0,5),5))}
+    <h3 style="margin-top:14px">Ton angle mort</h3><p>${T.angle}</p>
+    <h3 style="margin-top:14px">Avec ton opposé</h3><p>${M.opp}</p>${li(CO.oppFaire.slice(0,3).map(x=>'À faire : '+x).concat(CO.oppEviter.slice(0,2).map(x=>'À éviter : '+x)))}
+  </details>
   <button class="ghost" id="again">Recommencer le quiz</button>
-  <p class="small" style="margin:0">Jeu inspiré du modèle des quatre couleurs (d’après les types de Jung). Pour rire, pas pour diagnostiquer.</p>`;
+  <p class="small" style="margin:0">Jeu inspiré du modèle des quatre couleurs (d’après les types de Jung). Pour rire, pas pour diagnostiquer.</p>
+  <div id="cardov" class="ov" hidden></div>`;
+  $('saveCard').onclick=()=>showCard(r,T,X,forces,g1,o1);
   updSync();
   $('toG').onclick=()=>{P.view='g';saveP();renderP();scrollTo(0,0)};
   const ag=$('again');
@@ -838,7 +933,7 @@ const qKey=()=>H.qz?H.qz.r+'-'+H.qz.q:null;
 function bandNames(){const s=new Set(H.pl.map(p=>p.n));if(room)room.peers().forEach(p=>{const q=p.presence;if(!p.isMe&&q&&q.app==='cq'&&typeof q.name==='string'&&q.name.trim())s.add(q.name.trim().slice(0,20))});return[...s].sort((a,b)=>a.localeCompare(b,'fr'))}
 function tally(key){const c={};Object.values(H.bz.ans[key]||{}).forEach(v=>{const k=String(v);c[k]=(c[k]||0)+1});return c}
 function majSet(key){const c=tally(key),m=Math.max(0,...Object.values(c));return m?Object.keys(c).filter(k=>c[k]===m):[]}
-function bonusPts(rOnly){const t={};Object.entries(H.bz.ans).forEach(([key,a])=>{const [r,q]=key.split('-').map(Number),R=ROUNDS[r];if(!R||R.type==='vote'||(rOnly!==undefined&&r!==rOnly))return;const ms=R.type==='maj'?majSet(key):null;Object.entries(a).forEach(([n,v])=>{t[n]=t[n]||0;if(R.type==='quiz'?v===R.qs[q][2]:ms.includes(String(v)))t[n]++})});return t}
+function bonusPts(rOnly){const t={},cur=H.qz&&H.qz.st==='open'?qKey():null;Object.entries(H.bz.ans).forEach(([key,a])=>{const [r,q]=key.split('-').map(Number),R=ROUNDS[r];if(!R||R.type==='vote'||key===cur||(rOnly!==undefined&&r!==rOnly))return;const ms=R.type==='maj'?majSet(key):null;Object.entries(a).forEach(([n,v])=>{t[n]=t[n]||0;if(R.type==='quiz'?v===R.qs[q][2]:ms.includes(String(v)))t[n]++})});return t}
 function record(){
   if(!room||!H.qz||H.qz.st!=='open')return false;
   const key=qKey(),a=H.bz.ans[key]=H.bz.ans[key]||{},R=ROUNDS[H.qz.r];let ch=false;
