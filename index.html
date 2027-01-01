@@ -28,6 +28,30 @@ input{width:100%;min-height:50px;font-size:17px;padding:10px 14px;border-radius:
 .err{color:#ff9a9a;font-weight:800;min-height:1.4em;margin:0}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#report{display:none}
+@media print{
+ @page{size:A4;margin:12mm}
+ :root,:root[data-theme]{color-scheme:light!important}
+ html,body{background:#fff!important;background-image:none!important;color:#111!important}
+ body>section,#badge,.ov{display:none!important}
+ #report{display:block!important;font:10.5pt/1.4 Nunito,system-ui,sans-serif;color:#111}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .pb{break-before:page}.avoid{break-inside:avoid}
+ .rp-title h1{font:700 26pt/1.1 Fraunces,Georgia,serif;margin:0 0 4px}.rp-title p{margin:0 0 10px;color:#555}
+ .rp-h{font:800 14pt/1.2 Nunito,sans-serif;margin:16px 0 6px;color:#111}
+ .rp-tab{width:100%;border-collapse:collapse;font-size:9.5pt}.rp-tab th,.rp-tab td{border-bottom:1px solid #ddd;padding:4px 6px;text-align:left;vertical-align:top}.rp-tab th{background:#f1f1f1}
+ .rp-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+ .rp-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+ .rp-pal{display:flex;height:30px;border-radius:6px;overflow:hidden}.rp-pal span{display:grid;place-items:center;font-weight:800;font-size:9pt;color:#111}
+ .rp-wheel .wheel{max-width:280px}
+ .rp-head{display:flex;gap:16px;align-items:center;border-radius:12px;padding:14px 18px;color:#111}
+ .rp-head h2{font:700 24pt/1.05 Fraunces,Georgia,serif;margin:2px 0}.rp-k{font-weight:800}.rp-tag{font-style:italic}.rp-kw{font-weight:800;margin-top:4px}
+ .rp-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;margin-top:10px}
+ .rp-grid h3{font:800 11pt Nunito,sans-serif;margin:8px 0 3px}.rp-grid p,.rp-grid ul{margin:0}.rp-grid ul{padding-left:1.1em}
+ .rp-en{border-collapse:collapse;width:100%;font-size:9.5pt}.rp-en td,.rp-en th{padding:2px 4px;text-align:left;font-weight:600}
+ .rp-bar{height:10px;background:#eee;border-radius:5px;overflow:hidden;width:110px}.rp-bar i{display:block;height:100%}
+ .rp-foot{font-size:8pt;color:#777;margin-top:10px}
+}
 </style>
 </head>
 <body>
@@ -243,6 +267,11 @@ details summary{cursor:pointer;font-weight:900;color:var(--gold);min-height:28px
         <button class="ghost" id="demo">Ajouter des joueurs d'essai</button>
         <button class="ghost" id="clear">Tout effacer</button>
       </div>
+      <div class="row">
+        <button class="btn" id="pdfAll">PDF : résultats + profils</button>
+        <button class="ghost" id="pdfGlob">PDF : résultats seuls</button>
+      </div>
+      <p class="small" style="margin:0">Dans la fenêtre d’impression, choisissez « Enregistrer au format PDF ».</p>
     </div>
   </div>
   <div id="bonus"></div>
@@ -250,6 +279,7 @@ details summary{cursor:pointer;font-weight:900;color:var(--gold);min-height:28px
 </div>
 </section>
 
+<div id="report"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
@@ -398,6 +428,63 @@ function emblemSVG(k,s){
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${s}" height="${s}">${o}${b}</g></svg>`;
 }
 const emblem=(k,s)=>emblemSVG(k,s).replace('<svg ','<svg aria-hidden="true" ');
+function plists(r){const T=TY[r.typ],C=CX[r.col],C2=CX[r.sec];return{forces:uniq([...T.forces.slice(0,4),C2.forces[0]],5),faib:uniq([...T.faibles.slice(0,3),...C2.faibles.slice(0,2)],5),faire:C.faire.slice(0,3),evit:C.eviter.slice(0,3),pistes:uniq([...T.progres,...C.progres.slice(0,2)],3)}}
+function profileBlock(name,sm,first){
+  const r=prof(sm),T=TY[r.typ],M=COL[r.col],X=EXTRA[r.typ],O=TY[OPP[r.typ]],L=plists(r),g1=s6(r.e,r.t),g2=s6(r.se,r.st),o1=[0,1,2,3].sort((x,y)=>g1[y]-g1[x]);
+  const ul=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+  return `<div class="rp-prof${first?'':' pb'}">
+  <div class="rp-head" style="background:${M.c}"><div class="rp-emb">${emblem(r.typ,96)}</div><div><div class="rp-k">${esc(name)}</div><h2>${T.name}</h2><div class="rp-tag">${T.tag}</div><div class="rp-kw">${X.mots.join(' · ')}</div></div></div>
+  <div class="rp-grid">
+   <div class="avoid"><h3>Énergies (sur 6)</h3><table class="rp-en"><tr><th></th><th>Au naturel</th><th></th><th>Sous pression</th></tr>${o1.map(k=>`<tr><td>${cap(COL[k].nom)}</td><td><div class="rp-bar"><i style="width:${g1[k]/6*100}%;background:${COL[k].c}"></i></div></td><td><b>${f1(g1[k])}</b></td><td>${f1(g2[k])}</td></tr>`).join('')}</table></div>
+   <div class="avoid"><h3>En deux mots</h3><p>${T.portrait}</p></div>
+   <div class="avoid"><h3>5 super-pouvoirs</h3>${ul(L.forces)}</div>
+   <div class="avoid"><h3>5 pièges</h3>${ul(L.faib)}</div>
+   <div class="avoid"><h3>Mode d’emploi, pour les autres</h3>${ul(L.faire.map(x=>'✓ '+x).concat(L.evit.map(x=>'✗ '+x)))}</div>
+   <div class="avoid"><h3>Sous pression</h3><p>${r.scol===r.col?'Fidèle à sa couleur, en plus intense : ':'Glisse vers le '+COL[r.scol].nom+' : '}${COL[r.scol].stress}</p><h3>Opposé : ${O.name}</h3><p>${M.opp.split('. ')[0]}.</p></div>
+   <div class="avoid"><h3>Version soirée</h3>${ul([X.cocktailE+' '+T.cocktail,X.animalE+' '+T.animal,'💰 '+T.casse,'📅 '+T.resolution])}</div>
+   <div class="avoid"><h3>3 pistes pour 2027</h3>${ul(L.pistes)}</div>
+  </div>
+  <p class="rp-foot">Le quiz des couleurs du réveillon · jeu inspiré du modèle des quatre couleurs (d’après Jung), pour rire, pas pour diagnostiquer.</p></div>`;
+}
+function reportGlobal(withProfiles){
+  const pr=H.pl.map(p=>({n:p.n,s:p.s,r:prof(p.s)})),n=pr.length,G=H.g,nm=i=>esc(pr[i].n);
+  const list=a=>a.map(nm).join(', ').replace(/, ([^,]*)$/,' et $1');
+  const d=new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+  let h=`<div class="rp-title"><h1>Le quiz des couleurs du réveillon</h1><p>Rapport de la soirée · ${n} joueurs · édité le ${d}</p></div>`;
+  if(n<1)return h+'<p>Aucun joueur enregistré.</p>';
+  const g6=pr.map(p=>s6(p.r.e,p.r.t));
+  h+=`<h2 class="rp-h">La bande</h2><table class="rp-tab"><tr><th>Prénom</th><th>Personnage</th><th>Couleur</th><th>Rouge</th><th>Jaune</th><th>Vert</th><th>Bleu</th></tr>${pr.map((p,i)=>`<tr><td><b>${nm(i)}</b></td><td>${TY[p.r.typ].name}</td><td><span class="rp-dot" style="background:${COL[p.r.col].c}"></span>${cap(COL[p.r.col].nom)}</td>${g6[i].map(v=>`<td>${f1(v)}</td>`).join('')}</tr>`).join('')}</table>`;
+  const tot=[0,0,0,0];pr.forEach(p=>p.r.p.forEach((x,k)=>tot[k]+=x));const tp=tot.map(x=>Math.round(x/n));
+  h+=`<div class="rp-two avoid"><div><h2 class="rp-h">La palette de la soirée</h2><div class="rp-pal">${COL.map((c,k)=>tp[k]?`<span style="flex:${tp[k]};background:${c.c}">${tp[k]} %</span>`:'').join('')}</div></div><div><h2 class="rp-h">La bande sur la roue</h2><div class="rp-wheel">${wheel(pr.map(p=>({e:p.r.e,t:p.r.t,label:p.n})),520)}</div></div></div>`;
+  if(G&&G.played&&n>1){
+    const got=(g,t)=>(G.h[pr[t].n]||[]).includes(pr[g].n);
+    const sc=pr.map((p,g)=>pr.filter((q,t)=>t!==g&&got(g,t)).length),fd=pr.map((p,t)=>pr.filter((q,g)=>g!==t&&got(g,t)).length);
+    const rank=pr.map((p,i)=>i).sort((x,y)=>sc[y]-sc[x]||pr[x].n.localeCompare(pr[y].n,'fr'));
+    const mx=Math.max(...fd),mn=Math.min(...fd),tele=[];for(let x=0;x<n;x++)for(let y=x+1;y<n;y++)if(got(x,y)&&got(y,x))tele.push(nm(x)+' & '+nm(y));
+    let pl=0;
+    h+=`<div class="avoid"><h2 class="rp-h">Qui est qui ? Qui connaît le mieux la bande</h2><table class="rp-tab"><tr><th>Place</th><th>Prénom</th><th>Portraits trouvés</th></tr>${rank.map((i,k)=>{if(k===0||sc[i]!==sc[rank[k-1]])pl=k+1;return `<tr><td>${pl}${pl===1?'er':'e'}</td><td><b>${nm(i)}</b></td><td>${sc[i]} / ${n-1}</td></tr>`}).join('')}</table>
+    <p><b>Le livre ouvert :</b> ${list(pr.map((p,i)=>i).filter(i=>fd[i]===mx))} (reconnu par ${mx}). <b>L’énigme :</b> ${list(pr.map((p,i)=>i).filter(i=>fd[i]===mn))} (reconnu par ${mn}). <b>Les télépathes :</b> ${tele.length?tele.join(', '):'aucun duo'}.</p></div>`;
+  }
+  const bt=bonusPts(),bk=Object.keys(bt).sort((x,y)=>bt[y]-bt[x]||x.localeCompare(y,'fr'));
+  if(bk.length){let pl=0;h+=`<div class="avoid"><h2 class="rp-h">Manches bonus</h2><table class="rp-tab"><tr><th>Place</th><th>Prénom</th><th>Points</th></tr>${bk.map((x,k)=>{if(k===0||bt[x]!==bt[bk[k-1]])pl=k+1;return `<tr><td>${pl}${pl===1?'er':'e'}</td><td><b>${esc(x)}</b></td><td>${bt[x]}</td></tr>`}).join('')}</table></div>`}
+  const vi=ROUNDS.findIndex(R=>R.type==='vote'),votes=ROUNDS[vi].qs.map((q,k)=>[q,majSet(vi+'-'+k)]).filter(v=>v[1].length);
+  if(votes.length)h+=`<div class="avoid"><h2 class="rp-h">Les titres de la soirée</h2><ul>${votes.map(([q,w])=>`<li>${q} <b>${w.map(esc).join(', ')}</b></li>`).join('')}</ul></div>`;
+  if(n>1){
+    const A=[];for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const x=pr[i].r,y=pr[j].r;A.push({i,j,v:Math.round(100*(1-Math.hypot(x.e-y.e,x.t-y.t,.7*(x.n-y.n),.7*(x.j-y.j))/3.45))})}
+    const best=A.reduce((x,y)=>y.v>x.v?y:x),worst=A.reduce((x,y)=>y.v<x.v?y:x);
+    const rk=(f,hi)=>{let b=0;pr.forEach((p,i)=>{if(hi?f(p.r)>f(pr[b].r):f(p.r)<f(pr[b].r))b=i});return nm(b)};
+    h+=`<div class="avoid"><h2 class="rp-h">Les connexions</h2><p><b>Âmes sœurs :</b> ${nm(best.i)} & ${nm(best.j)} (${best.v} % d’affinité). <b>Le grand écart :</b> ${nm(worst.i)} & ${nm(worst.j)} (${worst.v} %).</p>
+    <table class="rp-tab rp-rec"><tr><td>Le plus fêtard</td><td>${rk(r=>r.e,1)}</td><td>Le plus secret</td><td>${rk(r=>r.e,0)}</td></tr><tr><td>La tête la plus froide</td><td>${rk(r=>r.t,1)}</td><td>Le plus grand cœur</td><td>${rk(r=>r.t,0)}</td></tr><tr><td>Le roi du planning</td><td>${rk(r=>r.j,1)}</td><td>Le roi de l’impro</td><td>${rk(r=>r.j,0)}</td></tr><tr><td>Le plus rêveur</td><td>${rk(r=>r.n,1)}</td><td>Les pieds les plus sur terre</td><td>${rk(r=>r.n,0)}</td></tr></table></div>`;
+  }
+  h+=`<div class="avoid"><h2 class="rp-h">Le casting du film de braquage</h2><table class="rp-tab"><tr><th>Prénom</th><th>Rôle</th><th>Cocktail</th><th>Résolution 2027</th></tr>${pr.map((p,i)=>{const T=TY[p.r.typ];return `<tr><td><b>${nm(i)}</b></td><td>${T.casse}</td><td>${T.cocktail}</td><td>${T.resolution}</td></tr>`}).join('')}</table></div>`;
+  if(withProfiles)h+=pr.map(p=>profileBlock(p.n,p.s,false)).join('');
+  return h;
+}
+function printReport(html){
+  const r=$('report');r.innerHTML=html;
+  setTimeout(()=>{try{window.print()}catch(e){}},400);
+}
+
 function wrapT(x,t,cx,y,mw,lh){const ws=String(t).split(' ');let l='';const out=[];ws.forEach(w=>{const tt=l?l+' '+w:w;if(x.measureText(tt).width>mw&&l){out.push(l);l=w}else l=tt});if(l)out.push(l);out.forEach((s,i)=>x.fillText(s,cx,y+i*lh));return y+out.length*lh}
 async function drawCard(r,T,X,forces,g1,o1){
   const W=1080,Hh=1920,cv=document.createElement('canvas');cv.width=W;cv.height=Hh;const x=cv.getContext('2d');
@@ -626,7 +713,7 @@ function renderP(){
   const evo=[0,1,2,3].filter(k=>Math.abs(g2[k]-g1[k])>=.3).map(k=>`${COL[k].nom} ${g2[k]>g1[k]?'+':'−'}${f1(Math.abs(g2[k]-g1[k]))}`);
   const eq=`<div class="eq">${o1.map(k=>`<div class="eqc"><div class="eqb"><i class="g2" style="height:${g2[k]/6*100}%;border-color:${COL[k].c}"></i><i style="height:${g1[k]/6*100}%;background:${COL[k].c}"></i></div><b>${f1(g1[k])}</b><span>${cap(COL[k].nom)}</span></div>`).join('')}</div>`;
   w.innerHTML=`<div class="hero2" style="background:${M.c}"><div class="emb">${emblem(r.typ,150)}</div><div style="font-weight:800">${esc(P.name)}, tu es…</div><h2>${T.name}</h2><p class="poem" style="margin:6px 0 10px;font-size:19px">${T.tag}</p><div class="kw">${X.mots.map(m=>`<span>${m}</span>`).join('')}</div></div>
-  <button class="btn" id="saveCard" style="min-height:60px;font-size:18px">Enregistrer ma carte sur le téléphone</button>
+  <div class="row" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="saveCard" style="flex:1 1 160px;min-height:60px;font-size:17px">Enregistrer ma carte (image)</button><button class="ghost" id="savePdf" style="flex:1 1 160px;min-height:60px;font-size:17px">Mon profil en PDF</button></div>
   <div class="card"><p id="sync" style="margin:0 0 8px;font-weight:800"></p><h3>Ton code de secours</h3><div class="code">${enc(sums(P.ans))}</div><p class="small" style="text-align:center;margin:0">Et cache ton écran : les autres vont devoir te deviner !</p></div>
   <button class="btn" id="toG" style="min-height:64px;font-size:19px">Jouer à Qui est qui ?</button>
   <div class="card"><h3>Tes énergies, de 0 à 6</h3>${eq}<p class="small" style="margin-top:8px">Plein : au naturel. Contour : sous pression. ${evo.length?'Quand ça chauffe : '+evo.join(', ')+'.':'Sous pression, tu restes le même.'}</p></div>
@@ -653,6 +740,7 @@ function renderP(){
   <p class="small" style="margin:0">Jeu inspiré du modèle des quatre couleurs (d’après les types de Jung). Pour rire, pas pour diagnostiquer.</p>
   <div id="cardov" class="ov" hidden></div>`;
   $('saveCard').onclick=()=>showCard(r,T,X,forces,g1,o1);
+  $('savePdf').onclick=()=>printReport(profileBlock(P.name,sums(P.ans),true));
   updSync();
   $('toG').onclick=()=>{P.view='g';saveP();renderP();scrollTo(0,0)};
   const ag=$('again');
@@ -785,6 +873,8 @@ function renderChips(){
   $('chips').innerHTML=H.pl.map((p,i)=>`<span class="chip">${esc(p.n)}${p.demo?' <span class="small">(essai)</span>':''}<button data-x="${i}" aria-label="Retirer ${esc(p.n)}">×</button></span>`).join('')||'<span class="small">Personne pour l’instant.</span>';
   $('chips').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{H.pl.splice(+b.dataset.x,1);resetGame();sv('cq4-h',H);sel=-1;renderChips();renderRes()});
 }
+$('pdfAll').onclick=()=>printReport(reportGlobal(true));
+$('pdfGlob').onclick=()=>printReport(reportGlobal(false));
 $('demo').onclick=()=>{
   [['Julie',1,-1],['Marco',1,1],['Sarah',-1,-1],['Kevin',-1,1],['Inès',1,-1],['Thomas',-1,-1]].forEach(([n,fe,ft])=>{
     if(H.pl.some(p=>p.n===n)||H.pl.length>=16)return;
